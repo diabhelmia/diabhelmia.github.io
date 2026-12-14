@@ -334,7 +334,7 @@
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     return NOISE;
   }
-  function tone(f0, f1, dur, type, vol, delay) {
+  function tone(f0, f1, dur, type, vol, delay, dest) {
     const a = ac(); if (!a) return;
     const t = a.currentTime + (delay || 0);
     const o = a.createOscillator(), g = a.createGain();
@@ -344,7 +344,7 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(out(a));
+    o.connect(g); g.connect(dest || out(a));
     o.start(t); o.stop(t + dur + 0.03);
   }
   function noise(dur, vol, f0, f1, q) {
@@ -361,16 +361,20 @@
     src.connect(bp); bp.connect(g); g.connect(out(a));
     src.start(t); src.stop(t + dur + 0.02);
   }
+  // a launch has to be soft on the ear: short, low-passed, quiet, and never a square wave
   function sndLaunch(i) {
-    if (i === 1) { tone(120, 60, 0.22, 'sine', 0.30); noise(0.16, 0.22, 900, 200); }        // bomb: deep
-    else if (i === 2) { noise(0.42, 0.26, 2600, 900, 2); tone(700, 1500, 0.30, 'sawtooth', 0.07); }  // rocket: hiss
-    else { tone(320, 130, 0.14, 'square', 0.16); noise(0.10, 0.16, 1600, 500); }             // shell: short pop
-    tone(1500, 700, 0.55, 'sine', 0.045, 0.10);                                              // whistle in the air
+    const a = ac(); if (!a) return;
+    const lp = a.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1800; lp.Q.value = 0.6;
+    lp.connect(out(a));
+    if (i === 1) { tone(105, 52, 0.16, 'sine', 0.16, 0, lp); noise(0.11, 0.12, 650, 170); }          // bomb: a low thump
+    else if (i === 2) { noise(0.24, 0.13, 1500, 520, 1.3); tone(460, 760, 0.16, 'triangle', 0.045, 0, lp); }  // rocket: a soft whoosh
+    else { tone(220, 100, 0.09, 'triangle', 0.09, 0, lp); noise(0.06, 0.09, 900, 320); }             // shell: a short pop
   }
   function sndBoom(i) {
     if (i === 1) { noise(0.85, 0.55, 1500, 90, 0.8); tone(90, 38, 0.7, 'sine', 0.35); }
-    else if (i === 2) { noise(0.35, 0.45, 5200, 800, 1.6); tone(420, 90, 0.22, 'square', 0.14); }
-    else { noise(0.55, 0.42, 2600, 140, 0.9); tone(130, 50, 0.45, 'sine', 0.25); }
+    else if (i === 2) { noise(0.30, 0.32, 2600, 600, 1.2); tone(360, 80, 0.20, 'triangle', 0.11); }
+    else { noise(0.50, 0.34, 2000, 130, 0.9); tone(120, 46, 0.40, 'sine', 0.20); }
   }
   // the hit itself: a thud plus a crack, louder and heavier the more damage it did
   function sndImpact(dmg) {
@@ -1154,6 +1158,21 @@
     let vx = Math.cos(a) * v, vy = -Math.sin(a) * v;
     const dirX = Math.cos(a), dirY = -Math.sin(a);
 
+    // ---- the pull: a band from the muzzle to your finger, so the hand and the shot agree ----
+    if (S.aim.drag && S.aim.px != null) {
+      const fx = S.aim.px, fy = S.aim.py;
+      c.save();
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 7; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(fx, fy); c.stroke();
+      c.strokeStyle = 'rgba(245,179,1,.75)'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(fx, fy); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.85)';
+      c.beginPath(); c.arc(fx, fy, 11, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(245,179,1,.9)';
+      c.beginPath(); c.arc(fx, fy, 6, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+
     // ---- the aiming arrow: thick, bright, impossible to miss ----
     const alen = 120 + S.aim.pow * 1.1;                  // longer the harder you pull
     const tipX = m.x + dirX * alen, tipY = m.y + dirY * alen;
@@ -1334,16 +1353,24 @@
   // slow link changes when the shell starts moving, never where it lands. The host decides
   // the damage and whose turn is next, and every device adopts the host's numbers.
   const PREFIX = 'instinctpuck/war/';
-  function netOpen(room, role) {
+  function netOpen(room, role, attempt) {
     if (!root.PuckNet) { toast('الشبكة مش جاهزة'); return; }
+    attempt = attempt || 0;
     S.room = room; S.role = role;
     S.topic = PREFIX + room + (role === 'host' ? '/g' : '/s');
+    const brokerIdx = attempt % 3;             // walk the brokers until the other phone answers
+    const seenAtStart = root.__warMsgs || 0;
     root.PuckNet.connectAny('war' + Math.random().toString(36).slice(2, 9), {
-      onMessage: function (topic, obj) { warMsg(obj); },
+      onMessage: function (topic, obj) {
+        root.__warMsgs = (root.__warMsgs || 0) + 1;
+        root.__warLast = obj && obj.t;
+        warMsg(obj);
+      },
       onClose: function () { toast('الاتصال فصل'); }
-    }).then(function (net) {
+    }, null, brokerIdx).then(function (net) {
       S.net = net;
       net.subscribe(PREFIX + room + (role === 'host' ? '/g' : '/s'));
+      if (attempt) toast('بحاول تاني (' + (attempt + 1) + ')');
       if (role === 'host') { toast('الكود ' + room); net.publish(PREFIX + room + '/s', { t: 'wait', n: playerNameW() }); }
       else {
         net.publish(PREFIX + room + '/g', { t: 'join', n: playerNameW() });
@@ -1353,7 +1380,16 @@
           try { net.publish(PREFIX + room + '/g', { t: 'join', n: playerNameW() }); } catch (e) {}
         }, 900);
       }
-    }).catch(function (e) { toast('مش قادر أوصل للسيرفر'); root.__warNetErr = String(e && e.message || e); });
+      // nobody answered on this broker: drop it and try the next one, up to three tries
+      setTimeout(function () {
+        if (!S.open || (root.__warMsgs || 0) > seenAtStart || attempt >= 2) return;
+        try { net.close(); } catch (e) {}
+        netOpen(room, role, attempt + 1);
+      }, 4000);
+    }).catch(function (e) {
+      if (attempt < 2) { setTimeout(function () { netOpen(room, role, attempt + 1); }, 300); return; }
+      toast('مش قادر أوصل للسيرفر'); root.__warNetErr = String(e && e.message || e);
+    });
   }
   function playerNameW() { try { return (root.__myName || 'لاعب'); } catch (e) { return 'لاعب'; } }
   function netSend(obj) {
@@ -1450,7 +1486,7 @@
     c.addEventListener('pointerdown', function (ev) {
       if (S.phase !== 'aim' || S.turn !== 'p') return;
       const p = toWorld(ev.clientX, ev.clientY);
-      start = p; S.aim.drag = true;
+      start = p; S.aim.drag = true; S.aim.px = p.x; S.aim.py = p.y;
       sndCharge(true, S.aim.pow);
       c.setPointerCapture(ev.pointerId);
     });
@@ -1461,14 +1497,16 @@
       const p = toWorld(ev.clientX, ev.clientY);
       const back = start.x - p.x;            // pulling towards your own side
       const lift = p.y - start.y;            // down = higher arc
-      S.aim.pow = clamp(back / 5.5, 0, 100);
-      S.aim.ang = clamp(45 + lift * 0.18, 0, 90);
+      S.aim.pow = clamp(back / 7, 0, 100);       // a full 100% takes a long, deliberate pull
+      S.aim.ang = clamp(45 + lift * 0.06, 0, 90); // gentle: the angle moves with the hand, no snapping
+      S.aim.px = p.x; S.aim.py = p.y;
       sndChargeSet(S.aim.pow);
       hud();
     });
     c.addEventListener('pointerup', function () {
       if (!S.aim.drag) return;
       S.aim.drag = false; start = null; sndCharge(false);
+      S.aim.px = null; S.aim.py = null;
       if (S.aim.pow >= 6) fire();
     });
     c.addEventListener('pointercancel', function () {
@@ -1540,7 +1578,8 @@
     if (oc) oc.addEventListener('click', function () { document.getElementById('war-online').classList.remove('on'); });
     const mk = document.getElementById('war-make-room');
     if (mk) mk.addEventListener('click', function () {
-      const code = String(1 + Math.floor(Math.random() * 9)) + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+      let code = '';
+      for (let i = 0; i < 6; i++) code += String(Math.floor(Math.random() * 10));
       const line = document.getElementById('war-room-line');
       if (line) line.textContent = 'الكود: ' + code;
       netOpen(code, 'host');
@@ -1549,13 +1588,12 @@
     const jn = document.getElementById('war-join-room');
     if (jn) jn.addEventListener('click', function () {
       const inp = document.getElementById('war-code-in');
-      const code = (inp && inp.value || '').replace(/\D/g, '').slice(0, 5);
-      if (code.length < 5) { toast('اكتب كود 5 أرقام'); return; }
+      const code = (inp && inp.value || '').replace(/\D/g, '').slice(0, 6);
+      if (code.length < 6) { toast('اكتب كود 6 أرقام'); return; }
       const line = document.getElementById('war-room-line');
       if (line) line.textContent = 'بندخل الغرفة ' + code + '...';
       netOpen(code, 'guest');
-      S.online = true;
-      S.turn = 'b';
+      S.turn = 'b';            // it is the host's shot first; online only turns true when the host answers
     });
     const sb = document.getElementById('war-shop-btn');
     if (sb) sb.addEventListener('click', function () { renderShop(); document.getElementById('war-shop').classList.add('on'); });
