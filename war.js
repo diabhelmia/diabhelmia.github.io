@@ -573,6 +573,11 @@
     }
     toast(text);
   }
+  function shareRoom() {
+    const code = S.room || '';
+    if (!code) { toast('اعمل غرفة الأول'); return; }
+    doShare('العب معايا مدفعية — كود الغرفة ' + code + '\n' + GAME_URL + '?room=' + code);
+  }
   function shareGame() {
     doShare('العب مدفعية معايا\n' + GAME_URL);
   }
@@ -1546,6 +1551,8 @@
         if (tryOwner(i ? i.value : '')) { opanel.classList.remove('on'); if (i) i.value = ''; }
       });
     }
+    const sroom = document.getElementById('war-share-room');
+    if (sroom) sroom.addEventListener('click', function () { shareRoom(); });
     const sh = document.getElementById('war-share-home');
     if (sh) sh.addEventListener('click', function () { shareGame(); });
     const shr = document.getElementById('war-share-res');
@@ -1599,6 +1606,8 @@
       for (let i = 0; i < 6; i++) code += String(Math.floor(Math.random() * 10));
       const line = document.getElementById('war-room-line');
       if (line) line.textContent = 'الكود: ' + code;
+      const sb2 = document.getElementById('war-share-room');
+      if (sb2) sb2.style.display = 'block';
       netOpen(code, 'host');
       resetOnline();
     });
@@ -1637,6 +1646,31 @@
     hud();
   }
 
+  function joinFromLink() {
+    try {
+      const m = String(location.search || '').match(/[?&]room=(\d{6})/);
+      if (!m) return false;
+      const code = m[1];
+      const panel = document.getElementById('war-online');
+      if (panel) panel.classList.add('on');
+      const inp = document.getElementById('war-code-in');
+      if (inp) inp.value = code;
+      const line = document.getElementById('war-room-line');
+      if (line) line.textContent = 'بندخل الغرفة ' + code + '...';
+      netOpen(code, 'guest');
+      S.turn = 'b';
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function showMatchForLink() {
+    // a ?room= link drops the player straight into the match, past the home screen
+    const home = document.getElementById('war-home');
+    if (home) home.classList.remove('on');
+    S.phase = 'aim';
+    hud();
+  }
+
   function open(opts) {
     opts = opts || {};
     S.myAv = opts.myAv || 'fox';
@@ -1650,6 +1684,7 @@
     S.cvs = document.getElementById('warcanvas');
     S.ctx = S.cvs.getContext('2d');
     resize(); reset(); bind(); buildEmotes(); refreshChip(); showHome();
+    setTimeout(function () { if (joinFromLink()) showMatchForLink(); }, 500);
     openPick();
     S.last = 0;
     root.cancelAnimationFrame(S.raf);
