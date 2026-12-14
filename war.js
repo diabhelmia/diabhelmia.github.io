@@ -175,6 +175,10 @@
     const lv = lvlNow();
     const n = document.getElementById('war-lvl-n');
     if (n) n.textContent = lv;
+    const hc = document.getElementById('war-home-coins');
+    if (hc) hc.textContent = isOwner() ? '∞' : (st().coins || 0);
+    const hl = document.getElementById('war-home-lv');
+    if (hl) hl.textContent = lv;
     const bar = document.querySelector('#war-xp i');
     if (bar) {
       const li = levelInfoW();
@@ -1572,5 +1576,6 @@
     return Math.round(x - m.x);
   }
   root.War = { demoHit: demoHit, rangeOf: rangeOf, netOpen: netOpen, stateMsg: stateMsg, open: open, close: close, S: S, reset: reset, fire: fire, WEAPONS: WEAPONS,
-    CHARS: CHARS, chooseChar: chooseChar, openPick: openPick, portrait: portrait };
+    CHARS: CHARS, chooseChar: chooseChar, openPick: openPick, portrait: portrait,
+    snd: { launch: sndLaunch, boom: sndBoom, impact: sndImpact, end: sndEnd, charge: sndCharge } };
 })(window);
