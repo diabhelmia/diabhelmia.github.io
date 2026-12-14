@@ -37,6 +37,7 @@
     face: { p: 'idle', b: 'idle' }, faceT: { p: 0, b: 0 },
     knock: { p: 0, b: 0 }, scorch: [], rings: [], smoke: [],
     myChar: 'fox', peerChar: 'wolf', turnT: 20,
+    pos: { p: 110, b: 1010 }, moveLeft: 120, moveMax: 120,
     dmg: [],
     scale: 1, ox: 0, oy: 0
   };
@@ -45,7 +46,11 @@
   function groundY(x) {
     return 960 + 62 * Math.sin(x / 260) + 30 * Math.sin(x / 97 + 1.3) + 14 * Math.sin(x / 41 + 0.4);
   }
-  function charPos(who) { return who === 'p' ? { x: 110, y: groundY(110) } : { x: 1010, y: groundY(1010) }; }
+  const START_X = { p: 110, b: 1010 };
+  function charPos(who) {
+    const x = (S.pos && S.pos[who] !== undefined) ? S.pos[who] : START_X[who];
+    return { x: x, y: groundY(x) };
+  }
 
   // ---------- economy: one wallet with the hockey game ----------
   const STORE_KEY = 'puck.v1';
@@ -85,6 +90,12 @@
   function charUnlocked(id) { const m = CHAR_META.filter(function (c) { return c.id === id; })[0]; if (!m) return false; const w = st().war; return w.chars.indexOf(id) >= 0 || lvlNow() >= m.lvl; }
 
   // ---------- shop, profile, level chip, emotes ----------
+  // the weapons drawn as they look in play, not as coloured dots
+  const WICON = {
+    shell: '<svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="11" fill="#39424A" stroke="#1B2228" stroke-width="2"/><circle cx="12" cy="12" r="3.4" fill="#8E9BA5"/><path d="M8 20h16" stroke="#20262B" stroke-width="2.4"/></svg>',
+    bomb: '<svg viewBox="0 0 32 32" width="26" height="26"><circle cx="15" cy="19" r="10" fill="#20262B" stroke="#101418" stroke-width="2"/><circle cx="11.5" cy="15.5" r="3" fill="#5A666F"/><path d="M20 9c2-2 4-2 5 0" stroke="#B9772B" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="26" cy="8" r="2.6" fill="#F5B301"/></svg>',
+    rocket: '<svg viewBox="0 0 32 32" width="26" height="26"><path d="M6 22l8-3 9-9 3 3-9 9-3 8-2-2 1-5-5 1z" fill="#E6E9EC" stroke="#20262B" stroke-width="1.8"/><path d="M22 5l5 5-3 3-5-5z" fill="#E2703A"/><path d="M4 26l3 3" stroke="#E2703A" stroke-width="3" stroke-linecap="round"/></svg>'
+  };
   const ICONS = {
     heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#E0455E"/></svg>',
     laugh: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F5B301"/><path d="M7 13a5 5 0 0 0 10 0z" fill="#2B1A12"/><circle cx="9" cy="9" r="1.4" fill="#2B1A12"/><circle cx="15" cy="9" r="1.4" fill="#2B1A12"/></svg>',
@@ -105,31 +116,48 @@
     const box = document.getElementById('war-shop-list');
     if (!box) return;
     const s = st(), w = s.war, coins = s.coins || 0, lv = lvlNow();
-    let html = '<div style="font-size:12px;color:#9FB8C4;font-weight:800;margin-bottom:6px">كوينزك: ' + coins + ' · لفل ' + lv + '</div>';
-    WEAPONS.forEach(function (wp, i) {
-      const meta = WEAPON_META[i];
-      const owned = w.owned.indexOf(meta.id) >= 0 || lv >= meta.lvl;
-      const state = w.owned.indexOf(meta.id) >= 0 ? 'owned' : (lv >= meta.lvl ? 'buy' : 'locked');
-      html += '<div class="wrow"><div class="ic">' + (i === 1 ? ICONS.fire : (i === 2 ? ICONS.angry : ICONS.laugh)) + '</div>' +
-        '<div class="nm">' + wp.name + '<div class="sub">ضرر ' + wp.dmg + ' · نطاق ' + wp.rad + (meta.lvl > 1 ? (' · يفتح في لفل ' + meta.lvl) : '') + '</div></div>' +
-        (state === 'owned' ? '<button class="owned" disabled>مملوك</button>' :
-         state === 'buy' ? '<button data-buy="w:' + i + '">' + meta.price + ' كوين</button>' :
-         '<button class="locked" disabled>لفل ' + meta.lvl + '</button>') + '</div>';
-    });
-    html += '<h3 style="margin-top:14px">الشخصيات</h3>';
-    CHARS.forEach(function (CH) {
-      const meta = CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || { lvl: 1, price: 0 };
-      const owned = w.chars.indexOf(CH.id) >= 0 || lv >= meta.lvl;
-      const state = w.chars.indexOf(CH.id) >= 0 ? 'owned' : (lv >= meta.lvl ? 'buy' : 'locked');
-      html += '<div class="wrow"><div class="ic" style="background:' + CH.col + '"></div>' +
-        '<div class="nm">' + CH.name + '<div class="sub">' + (CH.g === 'f' ? 'بنت' : 'ولد') + (meta.lvl > 1 ? (' · يفتح في لفل ' + meta.lvl) : '') + '</div></div>' +
-        (state === 'owned' ? '<button class="owned" disabled>مملوك</button>' :
-         state === 'buy' ? '<button data-buy="c:' + CH.id + '">' + meta.price + ' كوين</button>' :
-         '<button class="locked" disabled>لفل ' + meta.lvl + '</button>') + '</div>';
-    });
+    const owner = isOwner();
+    const tc = document.getElementById('war-shop-coins'); if (tc) tc.textContent = owner ? '∞' : coins;
+    const tl = document.getElementById('war-shop-lv'); if (tl) tl.textContent = lv;
+    const tab = S.shopTab || 'w';
+    let html = '';
+    if (tab === 'w') {
+      WEAPONS.forEach(function (wp, i) {
+        const meta = WEAPON_META[i];
+        const own = w.owned.indexOf(meta.id) >= 0;
+        const can = lv >= meta.lvl;
+        html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
+          '<div class="ic">' + (WICON[wp.id] || ICONS.fire) + '</div>' +
+          '<div class="body"><div class="nm">' + wp.name + '</div>' +
+            '<div class="st"><span>ضرر <b>' + wp.dmg + '</b></span><span>نطاق <b>' + wp.rad + '</b></span>' +
+            (meta.lvl > 1 ? '<span>يفتح في لفل <b>' + meta.lvl + '</b></span>' : '') + '</div></div>' +
+          (own ? '<button class="owned" disabled>مملوك</button>' :
+           can ? '<button class="buy" data-buy="w:' + i + '">' + meta.price + ' كوين</button>' :
+                 '<button class="locked" disabled>لفل ' + meta.lvl + '</button>') + '</div>';
+      });
+    } else {
+      CHARS.forEach(function (CH) {
+        const meta = CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || { lvl: 1, price: 0 };
+        const own = w.chars.indexOf(CH.id) >= 0;
+        const can = lv >= meta.lvl;
+        const isMine = s.war && s.war.char === CH.id;
+        html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
+          '<div class="ic ch" style="background:radial-gradient(circle at 32% 26%,' + CH.col + ',#0F2A34)"></div>' +
+          '<div class="body"><div class="nm">' + CH.name + '</div>' +
+            '<div class="st"><span>' + (CH.g === 'f' ? 'بنت' : 'ولد') + '</span>' +
+            (meta.lvl > 1 ? '<span>يفتح في لفل <b>' + meta.lvl + '</b></span>' : '<span>متاح</span>') + '</div></div>' +
+          (own ? '<button class="owned" disabled>' + (isMine ? 'مختار' : 'مملوك') + '</button>' :
+           can ? '<button class="buy" data-buy="c:' + CH.id + '">' + meta.price + ' كوين</button>' :
+                 '<button class="locked" disabled>لفل ' + meta.lvl + '</button>') + '</div>';
+      });
+    }
     box.innerHTML = html;
     box.querySelectorAll('button[data-buy]').forEach(function (b) {
       b.addEventListener('click', function () { buy(b.getAttribute('data-buy')); });
+    });
+    document.querySelectorAll('.shop-tabs .tab').forEach(function (t) {
+      t.classList.toggle('on', t.getAttribute('data-tab') === tab);
+      t.onclick = function () { S.shopTab = t.getAttribute('data-tab'); renderShop(); };
     });
     refreshChip();
   }
@@ -140,13 +168,13 @@
     if (kind === 'w') {
       const meta = WEAPON_META[+id]; price = meta.price; name = WEAPONS[+id].name;
       if (w.owned.indexOf(meta.id) >= 0) return;
-      if ((s.coins || 0) < price) { toast('مش معاك كوينز كفاية'); return; }
+      if (!s.owner && (s.coins || 0) < price) { toast('مش معاك كوينز كفاية'); return; }
       s.coins = (s.coins || 0) - price; w.owned.push(meta.id);
     } else {
       const meta = CHAR_META.filter(function (m) { return m.id === id; })[0]; price = meta.price;
       name = (CHARS.filter(function (c) { return c.id === id; })[0] || {}).name || '';
       if (w.chars.indexOf(id) >= 0) return;
-      if ((s.coins || 0) < price) { toast('مش معاك كوينز كفاية'); return; }
+      if (!s.owner && (s.coins || 0) < price) { toast('مش معاك كوينز كفاية'); return; }
       s.coins = (s.coins || 0) - price; w.chars.push(id);
     }
     saveStore(s);
@@ -398,7 +426,8 @@
     }
     if (S.shots.p >= 8 && S.shots.b >= 8) { S.phase = 'over'; banner(S.hp.p === S.hp.b ? 'تعادل' : (S.hp.p > S.hp.b ? 'كسبت! 🏆' : 'خسرت')); return; }
     S.turn = S.turn === 'p' ? 'b' : 'p';
-    S.turnT = 20;                            // twenty seconds a turn, then it passes
+    S.turnT = 20;
+    S.moveLeft = S.moveMax;                            // twenty seconds a turn, then it passes
     S.wind = Math.round(rnd(-40, 40));
     S.phase = 'aim';
     banner(S.turn === 'p' ? 'دورك' : 'دور الخصم');
@@ -406,6 +435,62 @@
   }
   function banner(t) { S.banner = t; S.bannerT = 1.6; hud(); }
 
+  const GAME_URL = 'https://diabhelmia.github.io/';
+  /* owner unlock: the code itself is not written here, only a salted hash of it */
+  const OWNER_SALT = 'mdf3ya', OWNER_H = 444455952;
+  function h32(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+  }
+  function isOwner() { const s = st(); return !!(s && s.owner); }
+  function activateOwner() {
+    const s = st();
+    s.owner = true;
+    s.coins = 999999;
+    s.xp = 500000;
+    s.war = s.war || {};
+    s.war.owned = WEAPON_META.map(function (m) { return m.id; });
+    s.war.chars = CHARS.map(function (c) { return c.id; });
+    saveStore(s);
+    refreshChip(); renderShop(); hud();
+    toast('أهلاً بيك يا صاحب اللعبة');
+  }
+  function tryOwner(v) {
+    if (h32(OWNER_SALT + String(v || '').trim().toLowerCase()) === OWNER_H) { activateOwner(); return true; }
+    toast('كود غلط');
+    return false;
+  }
+  function doShare(text) {
+    if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('اتنسخ، ابعته لصاحبك'); },
+        function () { toast(text); });
+      return;
+    }
+    toast(text);
+  }
+  function shareGame() {
+    doShare('العب مدفعية معايا\n' + GAME_URL);
+  }
+  function shareResult() {
+    const won = S.hp.b <= 0;
+    const them = S.online ? 'صاحبك' : 'الخصم';
+    const txt = (won ? 'كسبت ' + them : 'خسرت من ' + them) + ' في مدفعية\n' +
+      'نتيجة ' + Math.round(S.hp.p) + ' - ' + Math.round(S.hp.b) + '\n' + GAME_URL;
+    doShare(txt);
+  }
+  function walk(dir) {
+    if (S.phase !== 'aim' || S.turn !== 'p' || S.moveLeft <= 0) return;
+    const step = Math.min(15, S.moveLeft);
+    const me = S.pos.p, them = S.pos.b;
+    let nx = me + dir * step;
+    nx = clamp(nx, 70, W - 70);
+    if (Math.abs(nx - them) < 200) { toast('قربت أوي من الخصم'); return; }
+    S.pos.p = nx;
+    S.moveLeft -= Math.abs(nx - me);
+    hud();
+  }
   function fire() {
     if (S.phase !== 'aim' || S.turn !== 'p') return;
     if (!weaponUnlocked(S.weapon)) { toast('السلاح ده مقفول'); return; }
@@ -414,7 +499,7 @@
     S.shell = launch('p', S.aim.ang, S.aim.pow, w);
     sndLaunch(S.weapon);
     S.phase = 'fly';
-    if (S.online) netSend({ t: 'shot', ang: Math.round(S.aim.ang * 10) / 10, pow: Math.round(S.aim.pow), w: S.weapon });
+    if (S.online) netSend({ t: 'shot', ang: Math.round(S.aim.ang * 10) / 10, pow: Math.round(S.aim.pow), w: S.weapon, x: Math.round(S.pos.p) });
     hud();
   }
 
@@ -842,6 +927,44 @@
     c.restore();
   }
 
+  function showHome() {
+    const home = document.getElementById('war-home');
+    if (!home) return;
+    home.classList.add('on');
+    const row = document.getElementById('war-home-chars');
+    if (row && !row.childElementCount) {
+      CHARS.forEach(function (CH) {
+        const card = document.createElement('button');
+        card.className = 'hchar';
+        const cvs = document.createElement('canvas');
+        cvs.width = 150; cvs.height = 150;
+        const nm = document.createElement('div');
+        nm.className = 'nm'; nm.textContent = CH.name;
+        card.appendChild(cvs); card.appendChild(nm);
+        card.setAttribute('data-char', CH.id);
+        card.addEventListener('click', function () {
+          if (!charUnlocked(CH.id)) { toast('الشخصية دي تفتح في لفل ' + (CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || {}).lvl); return; }
+          S.myChar = CH.id;
+          const others = CHARS.filter(function (c) { return c.id !== CH.id; });
+          S.peerChar = others[Math.floor(Math.random() * others.length)].id;
+          markHomeChars();
+          hud();
+        });
+        row.appendChild(card);
+        portrait(cvs, CH.id);
+      });
+    }
+    markHomeChars();
+    refreshChip();
+  }
+  function markHomeChars() {
+    document.querySelectorAll('#war-home-chars .hchar').forEach(function (el) {
+      const id = el.getAttribute('data-char');
+      el.classList.toggle('sel', id === S.myChar);
+      el.classList.toggle('locked', !charUnlocked(id));
+    });
+  }
+  function hideHome() { const h = document.getElementById('war-home'); if (h) h.classList.remove('on'); }
   function openPick() {
     const box = document.getElementById('war-pick');
     if (!box) return;
@@ -1031,11 +1154,24 @@
     const res = document.getElementById('war-res');
     if (res) res.textContent = S.hp.b <= 0 ? 'كسبت الماتش!' : (S.hp.p <= 0 ? 'خسرت الماتش' : 'خلصت الضربات');
     document.querySelectorAll('#war-weps .wep').forEach(function (el, i) {
+      if (!el.querySelector('svg')) {
+        const wp = WEAPONS[i];
+        el.innerHTML = '<span class="wic">' + (WICON[wp.id] || '') + '</span><span class="wnm">' + wp.name + '</span>';
+      }
       el.classList.toggle('sel', i === S.weapon);
       el.classList.toggle('off', S.turn !== 'p' || S.phase !== 'aim' || !weaponUnlocked(i));
     });
     const fb = document.getElementById('war-fire');
     if (fb) fb.classList.toggle('off', S.turn !== 'p' || S.phase !== 'aim');
+    const mv = document.getElementById('war-move');
+    if (mv) {
+      const on = S.turn === 'p' && S.phase === 'aim';
+      mv.classList.toggle('off', !on || S.moveLeft <= 0);
+      const bar = document.getElementById('war-move-bar');
+      if (bar) bar.style.width = Math.max(0, Math.min(100, S.moveLeft / S.moveMax * 100)) + '%';
+      const n = document.getElementById('war-move-n');
+      if (n) n.textContent = Math.round(S.moveLeft);
+    }
   }
 
   // ---------- online: one referee (the host), one shooter at a time ----------
@@ -1088,7 +1224,8 @@
     } else if (o.t === 'shot') {
       // the other phone fired: play the same shot from their muzzle
       S.weapon = o.w | 0;
-      S.shell = launch(S.role === 'host' ? 'b' : 'p', o.ang, o.pow, WEAPONS[S.weapon]);
+      if (o.x) S.pos.b = o.x;                       // the other phone's new spot
+      S.shell = launch('b', o.ang, o.pow, WEAPONS[S.weapon]);
       sndLaunch(S.weapon);
       S.phase = 'fly';
       S.shots[S.role === 'host' ? 'b' : 'p']++;
@@ -1106,12 +1243,14 @@
   }
   function stateMsg() {
     const mine = S.hp.p, theirs = S.hp.b;
-    return { t: 'st', hpH: mine, hpG: theirs, turn: S.turn === 'p' ? 'h' : 'g', wind: S.wind, w: S.weapon };
+    return { t: 'st', hpH: mine, hpG: theirs, turn: S.turn === 'p' ? 'h' : 'g', wind: S.wind, w: S.weapon,
+             xh: Math.round(S.pos.p), xg: Math.round(S.pos.b) };
   }
   function adoptState(o) {
     // hpH is the host's health and hpG the guest's: each device puts its own fighter on the left
-    if (S.role === 'host') { S.hp.p = o.hpH; S.hp.b = o.hpG; }
-    else { S.hp.p = o.hpG; S.hp.b = o.hpH; }
+    if (S.role === 'host') { S.hp.p = o.hpH; S.hp.b = o.hpG; if (o.xh) { S.pos.p = o.xh; S.pos.b = o.xg; } }
+    else { S.hp.p = o.hpG; S.hp.b = o.hpH; if (o.xg) { S.pos.p = o.xg; S.pos.b = o.xh; } }
+    S.moveLeft = S.moveMax;
     const myTurn = (S.role === 'host') ? (o.turn === 'h') : (o.turn === 'g');
     S.turn = myTurn ? 'p' : 'b';
     S.wind = o.wind; S.weapon = o.w | 0; S.turnT = 20;
@@ -1170,6 +1309,41 @@
     });
     const fb = document.getElementById('war-fire');
     if (fb) fb.addEventListener('click', function () { sndCharge(false); fire(); });
+    const title = document.querySelector('#war-home .t');
+    const opanel = document.getElementById('war-owner');
+    if (title && opanel) {
+      let pt = 0;
+      const openPanel = function () { opanel.classList.add('on'); const i = document.getElementById('war-owner-in'); if (i) i.focus(); };
+      title.addEventListener('pointerdown', function () { pt = setTimeout(openPanel, 1200); });
+      title.addEventListener('pointerup', function () { clearTimeout(pt); });
+      title.addEventListener('pointerleave', function () { clearTimeout(pt); });
+      title.addEventListener('pointercancel', function () { clearTimeout(pt); });
+      const go = document.getElementById('war-owner-go');
+      if (go) go.addEventListener('click', function () {
+        const i = document.getElementById('war-owner-in');
+        if (tryOwner(i ? i.value : '')) { opanel.classList.remove('on'); if (i) i.value = ''; }
+      });
+    }
+    const sh = document.getElementById('war-share-home');
+    if (sh) sh.addEventListener('click', function () { shareGame(); });
+    const shr = document.getElementById('war-share-res');
+    if (shr) shr.addEventListener('click', function () { shareResult(); });
+    const ml = document.getElementById('war-left');
+    const mr = document.getElementById('war-right');
+    if (ml) {
+      let holdL = 0;
+      const startL = function (e) { e.preventDefault(); walk(-1); holdL = setInterval(function () { walk(-1); }, 120); };
+      const stopL = function () { clearInterval(holdL); };
+      ml.addEventListener('pointerdown', startL); ml.addEventListener('pointerup', stopL);
+      ml.addEventListener('pointerleave', stopL); ml.addEventListener('pointercancel', stopL);
+    }
+    if (mr) {
+      let holdR = 0;
+      const startR = function (e) { e.preventDefault(); walk(1); holdR = setInterval(function () { walk(1); }, 120); };
+      const stopR = function () { clearInterval(holdR); };
+      mr.addEventListener('pointerdown', startR); mr.addEventListener('pointerup', stopR);
+      mr.addEventListener('pointerleave', stopR); mr.addEventListener('pointercancel', stopR);
+    }
     document.querySelectorAll('#war-weps .wep').forEach(function (el, i) {
       el.addEventListener('click', function () {
         if (S.turn !== 'p' || S.phase !== 'aim') return;
@@ -1179,6 +1353,20 @@
     });
     const again = document.getElementById('war-again');
     if (again) again.addEventListener('click', reset);
+    const hp1 = document.getElementById('war-play');
+    if (hp1) hp1.addEventListener('click', function () {
+      hideHome();
+      S.online = false; S.role = null; S.net = null;
+      reset();
+      S.turn = 'p'; S.phase = 'aim'; S.turnT = 20;
+      hud();
+    });
+    const ho = document.getElementById('war-online2');
+    if (ho) ho.addEventListener('click', function () { hideHome(); document.getElementById('war-online').classList.add('on'); });
+    const hs = document.getElementById('war-shop2');
+    if (hs) hs.addEventListener('click', function () { renderShop(); document.getElementById('war-shop').classList.add('on'); });
+    const hpr = document.getElementById('war-prof2');
+    if (hpr) hpr.addEventListener('click', function () { renderProfile(); document.getElementById('war-prof').classList.add('on'); });
     const ob = document.getElementById('war-online-btn');
     if (ob) ob.addEventListener('click', function () { document.getElementById('war-online').classList.add('on'); });
     const oc = document.getElementById('war-online-close');
@@ -1218,6 +1406,7 @@
     S.phase = 'aim'; S.turn = 'p'; S.hp.p = 100; S.hp.b = 100;
     S.shots.p = 0; S.shots.b = 0; S.shell = null; S.parts = []; S.dmg = [];
     S.wind = Math.round(rnd(-40, 40)); S.weapon = 0; S.aim.ang = 45; S.aim.pow = 55; S.turnT = 20;
+    S.pos = { p: START_X.p, b: START_X.b }; S.moveLeft = S.moveMax;
     S.flash = 0; S.shake = 0; S.banner = ''; S.bannerT = 0;
     hud();
   }
@@ -1234,7 +1423,7 @@
     scr.classList.add('on');
     S.cvs = document.getElementById('warcanvas');
     S.ctx = S.cvs.getContext('2d');
-    resize(); reset(); bind(); buildEmotes(); refreshChip();
+    resize(); reset(); bind(); buildEmotes(); refreshChip(); showHome();
     openPick();
     S.last = 0;
     root.cancelAnimationFrame(S.raf);
