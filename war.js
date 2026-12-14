@@ -191,6 +191,8 @@
     const lv = lvlNow();
     const n = document.getElementById('war-lvl-n');
     if (n) n.textContent = lv;
+    const ava = document.getElementById('war-ava');
+    if (ava) { try { portrait(ava, (st().war && st().war.char) || S.myChar || 'cat'); } catch (e) {} }
     const vv = document.querySelector('#war-home .ver');
     if (vv) vv.textContent = 'v' + VERSION;
     const hc = document.getElementById('war-home-coins');
