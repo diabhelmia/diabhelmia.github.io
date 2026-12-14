@@ -187,18 +187,23 @@ input.name-input:focus{border-color:#2E8BE6}
 #war-home .hbg svg{width:100%;height:100%;display:block}
 #war-home .htop{position:relative;z-index:2;width:100%;display:flex;align-items:flex-start;justify-content:space-between;direction:ltr}
 #war-home .who{display:flex;align-items:center;gap:8px;direction:rtl}
-#war-home .ava{width:54px;height:54px;border-radius:50%;background:#fff;
-  border:0;box-shadow:0 3px 0 rgba(20,60,90,.2),0 8px 16px rgba(0,0,0,.18);overflow:hidden;
+#war-home .ava{width:64px;height:64px;border-radius:50%;padding:4px;position:relative;
+  background:conic-gradient(from 210deg,#FFE49A,#F18A22,#FFC24A,#E2703A,#FFE49A);
+  box-shadow:0 6px 0 rgba(150,90,20,.5),0 14px 22px rgba(0,0,0,.26);
   display:flex;align-items:center;justify-content:center}
-#war-home .ava canvas{width:54px;height:54px;display:block}
+#war-home .ava canvas{width:56px;height:56px;display:block;border-radius:50%;background:#fff;
+  box-shadow:inset 0 3px 7px rgba(10,40,60,.22)}
+#war-home .ava::after{content:'';position:absolute;left:12%;top:5%;width:76%;height:38%;border-radius:50%;
+  background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
 #war-home .chips{display:flex;flex-direction:column;gap:5px}
 .hchip{display:flex;align-items:center;gap:5px;border-radius:12px;padding:5px 10px;font-weight:900;font-size:11.5px;
   background:rgba(255,255,255,.88);color:#123B4A;box-shadow:0 3px 8px rgba(0,0,0,.12)}
 .hchip.coins{color:#B57A00;font-size:13px}
-#war-home .shopbtn{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;
-  border:0;border-radius:16px;padding:8px 11px;color:#1B5FA8;font-weight:900;font-size:11px;
-  background:#fff;box-shadow:0 3px 0 rgba(20,60,90,.2),0 10px 18px rgba(0,0,0,.18)}
-#war-home .shopbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #17394A,0 5px 10px rgba(0,0,0,.3)}
+#war-home .shopbtn{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;
+  border:0;border-radius:18px;padding:8px 11px 9px;color:#1B5FA8;font-weight:900;font-size:11px;
+  background:linear-gradient(#FFFFFF,#EAF6FC);
+  box-shadow:0 5px 0 #C9E3F1,0 14px 20px -8px rgba(10,60,80,.5),0 1px 0 rgba(255,255,255,.9) inset}
+#war-home .shopbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #C9E3F1,0 6px 12px -6px rgba(10,60,80,.45)}
 #war-home .t{position:relative;z-index:2;line-height:1.5;font-size:44px;font-weight:900;letter-spacing:1px;
   color:#12414F;margin-top:2px;padding:0 6px;
   text-shadow:0 3px 0 rgba(255,255,255,.9),0 7px 0 rgba(255,255,255,.35),0 10px 18px rgba(0,0,0,.25)}
@@ -507,7 +512,16 @@ input.name-input:focus{border-color:#2E8BE6}
           </div>
         </div>
         <button class="shopbtn" id="war-shop2" aria-label="المتجر">
-          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 8h14l-1.4 12H6.4z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8" fill="none" stroke="#fff" stroke-width="1.8"/></svg>
+          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <defs>
+            <linearGradient id="bagG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC24A"/><stop offset="1" stop-color="#E2703A"/></linearGradient>
+            <linearGradient id="bagH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2C6" stop-opacity=".85"/><stop offset="1" stop-color="#FFF2C6" stop-opacity="0"/></linearGradient>
+          </defs>
+          <ellipse cx="16" cy="29.4" rx="9.5" ry="2.1" fill="rgba(10,40,60,.20)"/>
+          <path d="M7.6 8.4h16.8l-1.7 17.4a2.2 2.2 0 0 1-2.2 2H11.5a2.2 2.2 0 0 1-2.2-2z" fill="url(#bagG)" stroke="#8A3E12" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M11.4 8.4V6.6a4.6 4.6 0 0 1 9.2 0v1.8" fill="none" stroke="#8A3E12" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M9.4 10.2h13.2l-.6 6.2H10z" fill="url(#bagH)"/>
+        </svg>
           <span>المتجر</span>
         </button>
       </div>
