@@ -469,11 +469,18 @@
     let anyone = false;
     ['p', 'b'].forEach(function (who) {
       const p = charPos(who);
-      const d = Math.hypot(p.x - x, (p.y - 40) - y);
-      if (d < w.rad) {
-        const dmg = Math.round(w.dmg * (1 - d / w.rad * 0.65));
+      // the fighter is a tall body, not a point: measure to the nearest spot on it
+      const topY = p.y - 185, botY = p.y - 8;
+      const cy2 = Math.max(topY, Math.min(botY, y));
+      const d = Math.hypot(p.x - x, cy2 - y);
+      if (d < w.rad + 16) {
+        // where it landed on the body decides the damage: head, body or legs
+        const rel = (y - p.y);                  // negative is higher up the body
+        const zone = rel < -120 ? 'head' : (rel < -50 ? 'body' : 'legs');
+        const mult = zone === 'head' ? 1.5 : (zone === 'body' ? 1 : 0.7);
+        const dmg = Math.round(w.dmg * (1 - d / w.rad * 0.65) * mult);
         S.hp[who] = Math.max(0, S.hp[who] - dmg);
-        S.dmg.push({ x: p.x, y: p.y - 150, v: dmg, t: 0 });
+        S.dmg.push({ x: p.x, y: p.y - 150, v: dmg, t: 0, z: zone });
         sndImpact(dmg);
         face(who, 'hurt', 1.4);
         S.knock[who] = (p.x < x ? -1 : 1) * Math.min(1, 40 / Math.max(20, d)) * 34;
@@ -837,9 +844,15 @@
     // damage numbers
     S.dmg.forEach(function (d) {
       c.globalAlpha = Math.max(0, 1 - d.t / 1.2);
-      c.fillStyle = '#FFF'; c.font = '900 46px system-ui';
+      const head = d.z === 'head', legs = d.z === 'legs';
+      c.fillStyle = head ? '#FFD75E' : (legs ? '#BFD6E0' : '#FFFFFF');
+      c.font = '900 ' + (head ? 56 : (legs ? 38 : 46)) + 'px system-ui';
       c.textAlign = 'center';
       c.fillText('-' + d.v, d.x, d.y - d.t * 60);
+      if (head || legs) {
+        c.font = '900 22px system-ui';
+        c.fillText(head ? 'في الراس ×1.5' : 'في الرجل ×0.7', d.x, d.y - d.t * 60 + 24);
+      }
     });
     c.globalAlpha = 1;
 
@@ -1666,5 +1679,6 @@
   }
   root.War = { demoHit: demoHit, rangeOf: rangeOf, netOpen: netOpen, stateMsg: stateMsg, open: open, close: close, S: S, reset: reset, fire: fire, WEAPONS: WEAPONS,
     CHARS: CHARS, chooseChar: chooseChar, openPick: openPick, portrait: portrait,
-    snd: { launch: sndLaunch, boom: sndBoom, impact: sndImpact, end: sndEnd, charge: sndCharge } };
+    snd: { launch: sndLaunch, boom: sndBoom, impact: sndImpact, end: sndEnd, charge: sndCharge },
+    boom: boom, charPos: charPos };
 })(window);
