@@ -124,9 +124,46 @@
   // ---------- shop, profile, level chip, emotes ----------
   // the weapons drawn as they look in play, not as coloured dots
   const WICON = {
-    shell: '<svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="11" fill="#39424A" stroke="#1B2228" stroke-width="2"/><circle cx="12" cy="12" r="3.4" fill="#8E9BA5"/><path d="M8 20h16" stroke="#20262B" stroke-width="2.4"/></svg>',
-    bomb: '<svg viewBox="0 0 32 32" width="26" height="26"><circle cx="15" cy="19" r="10" fill="#20262B" stroke="#101418" stroke-width="2"/><circle cx="11.5" cy="15.5" r="3" fill="#5A666F"/><path d="M20 9c2-2 4-2 5 0" stroke="#B9772B" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="26" cy="8" r="2.6" fill="#F5B301"/></svg>',
-    rocket: '<svg viewBox="0 0 32 32" width="26" height="26"><path d="M6 22l8-3 9-9 3 3-9 9-3 8-2-2 1-5-5 1z" fill="#E6E9EC" stroke="#20262B" stroke-width="1.8"/><path d="M22 5l5 5-3 3-5-5z" fill="#E2703A"/><path d="M4 26l3 3" stroke="#E2703A" stroke-width="3" stroke-linecap="round"/></svg>'
+    shell:
+      '<svg viewBox="0 0 40 40" width="34" height="34">' +
+      '<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#C9A227"/><stop offset=".5" stop-color="#F2D06B"/><stop offset="1" stop-color="#9A7A16"/>' +
+      '</linearGradient></defs>' +
+      '<ellipse cx="20" cy="34" rx="11" ry="3.4" fill="rgba(0,0,0,.28)"/>' +
+      '<path d="M20 4c6 0 9.5 4.2 9.5 9.6V29c0 2.6-4.3 4.2-9.5 4.2S10.5 31.6 10.5 29V13.6C10.5 8.2 14 4 20 4z" fill="url(#wgA)" stroke="#5E4A0B" stroke-width="1.6"/>' +
+      '<path d="M15.4 9.6c1.6-2 4-3 6.6-3" stroke="#FFF3C4" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M11.4 17.6h17.2M11.4 24.6h17.2" stroke="#8A6B12" stroke-width="1.8"/>' +
+      '<rect x="14.6" y="20.2" width="10.8" height="2.6" rx="1.3" fill="#6B520D"/>' +
+      '<circle cx="20" cy="30.4" r="2.4" fill="#6B520D"/><circle cx="20" cy="30.4" r="1.1" fill="#F2D06B"/>' +
+      '</svg>',
+    bomb:
+      '<svg viewBox="0 0 40 40" width="34" height="34">' +
+      '<defs><radialGradient id="wgB" cx=".35" cy=".3" r=".8">' +
+      '<stop offset="0" stop-color="#5A6570"/><stop offset=".55" stop-color="#232A31"/><stop offset="1" stop-color="#0E1317"/>' +
+      '</radialGradient></defs>' +
+      '<ellipse cx="19" cy="35" rx="12" ry="3.2" fill="rgba(0,0,0,.3)"/>' +
+      '<circle cx="18" cy="24" r="12" fill="url(#wgB)" stroke="#0B0F12" stroke-width="1.6"/>' +
+      '<path d="M13 17.5c1.6-2.6 4.2-4.2 7.2-4.6" stroke="#AEBAC4" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>' +
+      '<rect x="14.5" y="19" width="7" height="9" rx="1.6" fill="#F5F7F9" opacity=".92"/>' +
+      '<path d="M16.2 21.4v4.4M19.8 21.4v4.4" stroke="#20262B" stroke-width="1.4"/>' +
+      '<path d="M22.5 13.4c2.2-2.4 4.6-2.6 6.4-.6" stroke="#B9772B" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M28.9 12.8c1.6 1.4 3 1 3.6-.6" stroke="#8A5A1E" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="33" cy="10.4" r="3.2" fill="#F5B301"/><circle cx="33" cy="10.4" r="1.5" fill="#FFF3C4"/>' +
+      '<path d="M33 4.6l.9 2.2M37.4 7l-1.8 1.2M38 12.4l-2.3-.4" stroke="#FFD75E" stroke-width="1.5" stroke-linecap="round"/>' +
+      '</svg>',
+    rocket:
+      '<svg viewBox="0 0 40 40" width="34" height="34">' +
+      '<defs><linearGradient id="wgC" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#DCE3E8"/><stop offset="1" stop-color="#9AA6AE"/>' +
+      '</linearGradient></defs>' +
+      '<path d="M6.6 30.4l7.4-2.6 2.2 2.2-2.6 7.4-3-3-3.4-.6z" fill="#F0A02A" opacity=".95"/>' +
+      '<path d="M10.4 26.6l3 3" stroke="#C0492E" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M22.6 6.4c4.6-4.6 9-4.2 11 0 4.2 2 4.6 6.4 0 11L18.4 32.6l-11-11z" fill="url(#wgC)" stroke="#4A555D" stroke-width="1.6"/>' +
+      '<circle cx="26.4" cy="13.6" r="4.2" fill="#2E6B8C" stroke="#1B3D4F" stroke-width="1.4"/>' +
+      '<path d="M24.4 12c.8-1 2.2-1.4 3.4-.8" stroke="#BFE6F5" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M18.4 32.6l-3.6 1.4 1.4-3.6M13.2 27.4l-3.6 1.4 1.4-3.6" fill="#C0492E"/>' +
+      '<path d="M11.6 20.4l-4.6-1 2-3.6 4.2 1.6zM19.6 28.4l1 4.6 3.6-2-1.6-4.2z" fill="#C0492E" stroke="#8A2F1C" stroke-width="1.2"/>' +
+      '</svg>'
   };
   const ICONS = {
     heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#E0455E"/></svg>',
