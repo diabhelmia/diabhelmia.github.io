@@ -181,7 +181,7 @@ input.name-input:focus{border-color:#2E8BE6}
 .wrow .ic{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
 .warpanel .close{width:100%;margin-top:12px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;padding:12px;font-weight:900}
 #war-home{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;
-  justify-content:flex-start;padding:14px 16px 0;overflow:hidden}
+  justify-content:flex-start;padding:12px 16px 12px;overflow:hidden}
 #war-home.on{display:flex}
 #war-home .hbg{position:absolute;inset:0;z-index:0}
 #war-home .hbg svg{width:100%;height:100%;display:block}
@@ -213,10 +213,17 @@ input.name-input:focus{border-color:#2E8BE6}
 #war-home .door.online{background:linear-gradient(#3E9C6B,#2A7A50)}
 #war-home .row2{display:flex;gap:10px}
 #war-home .door.half{flex:1;font-size:15px;padding:14px;background:linear-gradient(#3B6D86,#2A5468)}
-#war-home .share{position:relative;z-index:2;margin-top:12px;border:0;border-radius:20px;padding:9px 20px;
+#war-home .share{position:relative;z-index:2;margin-top:10px;border:0;border-radius:20px;padding:9px 20px;
   font-weight:900;font-size:13px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
-#war-home .ver{position:relative;z-index:2;margin-top:auto;padding-bottom:8px;text-align:center;
+#war-home .ver{position:relative;z-index:2;margin-top:10px;padding-bottom:8px;text-align:center;
   color:rgba(255,255,255,.55);font-size:11px;font-weight:800}
+#war-owner{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:9;
+  background:rgba(8,24,32,.94);border-radius:14px;padding:8px;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+#war-owner.on{display:flex}
+#war-owner input{width:110px;border:0;border-radius:10px;padding:9px;text-align:center;font-weight:900;
+  font-size:13px;direction:ltr;background:#0C2230;color:#fff}
+#war-owner button{border:0;border-radius:10px;padding:9px 12px;font-weight:900;font-size:12px;
+  background:linear-gradient(#FFE08A,#F5B301);color:#2B1A12}
 #war-home .ver{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:rgba(255,255,255,.5);
   font-size:11px;font-weight:800}
 #war-move{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);left:0;right:0;
@@ -380,6 +387,51 @@ input.name-input:focus{border-color:#2E8BE6}
 .hrow .h2{flex:1 1 auto;text-align:start;min-width:0}
 .hrow .coins{flex:0 0 auto;max-width:100%}
 #back-float:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,60,90,.18)}
+
+/* ---- 3D buttons, one look across the whole game ---- */
+#war-home .door,#war-fire,#war-move .mv,.war-bot .wep,.scard .buy,.scard .owned,.scard .locked,
+#war-share-home,#war-over button,#war-owner button,#war-shop .close2,#war-online button,
+#war-make-room,#war-join-room{
+  position:relative;border:0;transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease,filter .07s ease}
+#war-home .door.play{background:linear-gradient(#FFE08A 0%,#F7BE2E 45%,#DE9410 100%);
+  box-shadow:0 6px 0 #A96A05,0 14px 24px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.85),
+    inset 0 -3px 0 rgba(150,90,0,.35)}
+#war-home .door.online{background:linear-gradient(#5CC08A 0%,#38996A 45%,#24764F 100%);
+  box-shadow:0 6px 0 #185A3A,0 14px 22px rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.55),
+    inset 0 -3px 0 rgba(0,70,40,.3)}
+#war-home .door.half{background:linear-gradient(#5789A3 0%,#376C86 45%,#255268 100%);
+  box-shadow:0 6px 0 #17394A,0 12px 20px rgba(0,0,0,.36),inset 0 2px 0 rgba(255,255,255,.42),
+    inset 0 -3px 0 rgba(0,40,55,.3)}
+#war-home .share{background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.10));
+  box-shadow:0 4px 0 rgba(0,0,0,.22),0 10px 18px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.5)}
+#war-fire{background:linear-gradient(#FF9B5E 0%,#EE6F33 45%,#C9481A 100%);
+  box-shadow:0 6px 0 #8E3210,0 14px 22px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6),
+    inset 0 -3px 0 rgba(120,40,0,.3)}
+#war-move .mv{background:linear-gradient(#3E5A6B,#22343F);
+  box-shadow:0 4px 0 #101E26,0 8px 14px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.28)}
+.war-bot .wep{background:linear-gradient(rgba(28,58,74,.95),rgba(11,30,40,.95));
+  box-shadow:0 5px 0 rgba(4,14,20,.9),0 10px 16px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.16)}
+.war-bot .wep.sel{background:linear-gradient(rgba(255,214,110,.32),rgba(214,148,10,.3));
+  border-color:#F5B301;box-shadow:0 5px 0 #8A5B00,0 12px 18px rgba(0,0,0,.4),
+    inset 0 2px 0 rgba(255,255,255,.4),0 0 16px rgba(245,179,1,.45)}
+.scard .buy{background:linear-gradient(#FFE08A,#F5B301 50%,#D89400);
+  box-shadow:0 4px 0 #96650A,0 8px 14px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.8)}
+.scard .owned{background:linear-gradient(rgba(120,220,160,.35),rgba(70,160,110,.3));
+  box-shadow:0 4px 0 rgba(20,80,50,.5),inset 0 2px 0 rgba(255,255,255,.28)}
+.scard .locked{background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.06));
+  box-shadow:0 4px 0 rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.18)}
+#war-over button{background:linear-gradient(#FFE08A,#F5B301 50%,#D89400);color:#2B1A12;
+  box-shadow:0 5px 0 #96650A,0 12px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.8)}
+#war-over button.share2{background:linear-gradient(#5CC08A,#2E8B5E);color:#fff;
+  box-shadow:0 5px 0 #185A3A,0 12px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)}
+#war-shop .close2,#war-online .close{background:linear-gradient(#4E6B7C,#2A404E);color:#fff;
+  box-shadow:0 4px 0 #14232B,inset 0 2px 0 rgba(255,255,255,.3)}
+/* pressed: the button drops onto its own shadow */
+#war-home .door:active,#war-fire:active,#war-move .mv:active,.war-bot .wep:active,
+.scard .buy:active,#war-share-home:active,#war-over button:active{
+  transform:translateY(4px);filter:brightness(.96);box-shadow:0 2px 0 rgba(0,0,0,.5),0 4px 8px rgba(0,0,0,.3),
+    inset 0 2px 0 rgba(255,255,255,.3)}
+
 
 </style>
 </head>
