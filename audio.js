@@ -19,7 +19,8 @@
     return c;
   }
   // every sound the game can make, loaded once before the match
-  const MANIFEST = { goal: 'audio/goal.mp3' };
+  const MANIFEST = { goal: 'audio/goal.mp3',
+    hit1: 'audio/hit1.mp3', hit2: 'audio/hit2.mp3', hit3: 'audio/hit3.mp3', deal1: 'audio/deal1.mp3' };
   function preload() {
     const c = make(); if (!c) return Promise.resolve(false);
     const jobs = Object.keys(MANIFEST).map(function (k) {
