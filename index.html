@@ -5,67 +5,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>هوكي هوا — لعبة أونلاين</title>
 <style>
-  :root{--blue:#2E8BE6;--blueD:#1B5FA8;--orange:#E0713F;--orangeD:#B14E2C;--cream:#F7F0E6;--ink:#12303F}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:'Noto Naskh Arabic',system-ui,-apple-system,sans-serif;color:var(--ink);
-       background:linear-gradient(180deg,#9BE6FB,#4CBFE9);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-  .card{background:var(--cream);border-radius:28px;padding:26px 22px 22px;width:100%;max-width:420px;
-        box-shadow:0 18px 40px rgba(10,50,70,.28)}
-  h1{margin:0 0 4px;font-size:38px;letter-spacing:1px}
-  .sub{margin:0 0 18px;font-size:16px;opacity:.75;line-height:1.6}
-  .puck{width:74px;height:74px;border-radius:50%;margin:0 auto 12px;
-        background:radial-gradient(circle at 32% 30%,#fff,#5FB6F0 45%,#1B5FA8);
-        box-shadow:0 8px 18px rgba(10,50,70,.35), inset 0 -6px 10px rgba(0,0,0,.25);position:relative}
-  .puck::after{content:"";position:absolute;left:18px;top:14px;width:22px;height:11px;border-radius:50%;
-        background:rgba(255,255,255,.85);transform:rotate(-28deg)}
-  .row{display:flex;gap:8px;margin:14px 0 10px}
-  input{flex:1;min-width:0;border:2px solid #D9CDBB;border-radius:14px;background:#fff;color:var(--ink);
-        font-size:26px;font-weight:900;letter-spacing:6px;text-align:center;padding:10px 8px;font-family:inherit}
-  input:focus{outline:none;border-color:var(--blue)}
-  .btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 14px;font-size:19px;font-weight:900;
-       font-family:inherit;color:#fff;background:linear-gradient(180deg,var(--blue),var(--blueD));
-       box-shadow:0 6px 0 var(--blueD);cursor:pointer;text-align:center;text-decoration:none;margin-top:10px}
-  .btn:active{transform:translateY(2px);box-shadow:0 4px 0 var(--blueD)}
-  .btn.dl{background:linear-gradient(180deg,var(--orange),var(--orangeD));box-shadow:0 6px 0 var(--orangeD)}
-  .btn.small{padding:11px 10px;font-size:16px;box-shadow:0 4px 0 var(--blueD)}
-  .hint{font-size:14px;opacity:.7;line-height:1.7;margin-top:14px;text-align:center}
-  .err{color:#B14E2C;font-size:14px;min-height:18px;text-align:center}
+:root{--blue:#2E8BE6;--blue-d:#1B5FA8;--orange:#F5A623;--orange-d:#D4860C}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  background:linear-gradient(180deg,#C9EEFC 0%,#9BDCF4 55%,#7ECFEE 100%);
+  min-height:100vh;color:#123;display:flex;justify-content:center}
+.wrap{width:100%;max-width:520px;padding:26px 18px 40px;text-align:center}
+h1{margin:10px 0 4px;font-size:40px;line-height:1.45;padding-top:6px;font-weight:900;color:#fff;
+  text-shadow:0 3px 0 var(--orange-d),0 6px 14px rgba(0,0,0,.18);letter-spacing:0}
+.sub{margin:6px 0 18px;font-size:15px;line-height:1.6;color:#0E3B57;font-weight:600}
+.invite{background:#fff;border-radius:20px;padding:14px 16px;margin:0 0 16px;
+  box-shadow:0 5px 0 #D9E7EF}
+.inv-lab{font-size:13px;font-weight:800;color:#0E3B57;opacity:.7}
+.code{font-size:40px;font-weight:900;color:var(--blue-d);letter-spacing:6px;margin:2px 0 10px;
+  font-variant-numeric:tabular-nums}
+.btn2{display:block;background:var(--blue);color:#fff;text-decoration:none;font-weight:800;
+  font-size:17px;padding:13px;border-radius:16px;box-shadow:0 5px 0 var(--blue-d)}
+.hint{font-size:12.5px;color:#3A5A70;margin-top:9px;line-height:1.55}
+.dl{display:block;background:var(--orange);color:#fff;text-decoration:none;font-weight:900;
+  font-size:21px;padding:17px;border-radius:20px;box-shadow:0 6px 0 var(--orange-d);
+  margin:0 0 8px}
+.dl:active{transform:translateY(3px);box-shadow:0 3px 0 var(--orange-d)}
+.meta{font-size:12.5px;color:#0E3B57;opacity:.75;margin-bottom:18px;font-weight:600}
+.shots{display:flex;gap:10px;justify-content:center;margin:0 0 18px}
+.shots img{width:calc(50% - 5px);max-width:210px;border-radius:16px;box-shadow:0 6px 16px rgba(10,60,90,.18);display:block}
+.how{background:#fff;border-radius:20px;padding:14px 16px;text-align:right;box-shadow:0 5px 0 #D9E7EF}
+.how b{display:block;font-size:14px;margin-bottom:8px;color:#0E3B57}
+.how ol{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.9;color:#204055}
+.foot{margin-top:18px;font-size:11.5px;color:#0E3B57;opacity:.6;line-height:1.7}
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="puck"></div>
+<div class="wrap">
   <h1>هوكي هوا</h1>
-  <p class="sub">لعبة هوكي هوا أونلاين بين تليفونين. نزّل التطبيق، أو ادخل غرفة صاحبك بكود.</p>
+  <p class="sub">لعبة هوكي هوا بين تليفونين. واحد يعمل غرفة ويبعت الكود، والتاني يدخل بيه من تليفونه.</p>
 
-  <div class="row">
-    <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="12345" aria-label="كود الغرفة">
-    <button class="btn small" style="width:auto;margin:0;padding:10px 18px" id="go">ادخل</button>
+  <div class="invite" id="invite" hidden>
+    <div class="inv-lab">صاحبك عزمك على غرفة</div>
+    <div class="code" id="inv-code">00000</div>
+    <a class="btn2" id="inv-open" href="#">افتح الغرفة في التطبيق</a>
+    <div class="hint">لو التطبيق مش متسطّب عندك: نزّله من الزرار اللي تحت، وبعد كده افتح اللينك ده تاني، أو اكتب الكود في «عندي كود» جوه اللعبة.</div>
   </div>
-  <div class="err" id="err"></div>
 
-  <a class="btn dl" href="puck.apk" download>نزّل التطبيق (APK)</a>
+  <a class="dl" href="/puck.apk">نزّل التطبيق</a>
+  <div class="meta">أندرويد · نسخة 1.6.1 · 105 كيلوبايت · ملف موقّع</div>
 
-  <p class="hint">
-    لو التطبيق متسطّب، لينك الغرفة بيفتح اللعبة على طول ويدخّلك الغرفة.<br>
-    لو لسه ما نزّلتهوش، الصفحة بتوريك الكود وتديك لينك التنزيل.
-  </p>
+  <div class="shots">
+    <img src="/shot-home.png" alt="شاشة اللعبة">
+    <img src="/shot-play.png" alt="مباراة">
+  </div>
+
+  <div class="how">
+    <b>إزاي تلعب مع صاحبك</b>
+    <ol>
+      <li>نزّل التطبيق عندك وعنده.</li>
+      <li>واحد يدوس «العب مع صاحبك» ويعمل غرفة.</li>
+      <li>يبعت الكود أو اللينك، والتاني يدخله من «عندي كود».</li>
+    </ol>
+  </div>
+
+  <div class="foot">اللعبة شغالة على أندرويد. لو التليفون حذّرك وإنت بتسطّب، اختار «التسطيب برضه» لأن الملف مش من المتجر.</div>
 </div>
 <script>
-  var input = document.getElementById('code');
-  var err = document.getElementById('err');
-  input.addEventListener('input', function () {
-    var v = input.value.replace(/[^0-9]/g, '').slice(0, 5);
-    if (v !== input.value) input.value = v;
-    err.textContent = '';
-  });
-  function go() {
-    var v = input.value.replace(/[^0-9]/g, '');
-    if (v.length !== 5) { err.textContent = 'الكود ٥ أرقام'; return; }
-    location.href = 'room/' + v;
-  }
-  document.getElementById('go').addEventListener('click', go);
-  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+(function(){
+  var m = location.pathname.match(/room\/(\d{3,6})/) || location.search.match(/[?&]room=(\d{3,6})/);
+  if (!m) return;
+  var code = m[1];
+  document.getElementById('inv-code').textContent = code;
+  document.getElementById('inv-open').href = 'https://diabhelmia.github.io/room/' + code;
+  document.getElementById('invite').hidden = false;
+})();
 </script>
 </body>
 </html>
