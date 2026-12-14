@@ -108,14 +108,16 @@ input.name-input:focus{border-color:#2E8BE6}
 .war-hp .fl{height:100%;border-radius:6px;transition:width .25s}
 #war-pbar{background:#3E8E5A}
 #war-bbar{background:#C0492E}
-.war-mid{background:rgba(8,24,32,.55);border-radius:12px;padding:6px 10px;color:#EAF3F7;
-  font-size:12px;font-weight:900;text-align:center;line-height:1.5;min-width:92px}
+.war-mid{background:rgba(8,24,32,.55);border-radius:10px;padding:3px 8px;color:#EAF3F7;
+  font-size:11px;font-weight:900;text-align:center;line-height:1.35;min-width:84px}
 .war-mid .wind{font-size:13px;color:#F5D48A}
-.war-mid .clock{font-size:17px;color:#fff;direction:ltr}
+.war-mid .clock{font-size:15px;color:#fff;direction:ltr}
 .war-bot{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:10px;right:10px;
   display:flex;align-items:center;gap:8px;direction:rtl}
 .war-bot .wep{flex:1;background:rgba(8,24,32,.6);border:2px solid transparent;border-radius:14px;
-  color:#EAF3F7;font-weight:900;font-size:13px;padding:10px 4px;text-align:center}
+  color:#EAF3F7;font-weight:900;font-size:12px;padding:7px 4px;text-align:center;display:flex;
+  flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.war-bot .wep .wic{display:flex;align-items:center;justify-content:center;height:26px}
 .war-bot .wep.sel{border-color:#F5B301;background:rgba(245,179,1,.22)}
 .war-bot .wep.off{opacity:.45}
 #war-fire{background:#E2703A;color:#fff;border:0;border-radius:16px;font-weight:900;font-size:16px;
@@ -165,7 +167,7 @@ input.name-input:focus{border-color:#2E8BE6}
   box-shadow:0 6px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
 #war-emotes svg{width:22px;height:22px}
 .warpanel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
-  background:rgba(6,18,24,.86);z-index:4;padding:16px}
+  background:rgba(6,18,24,.86);z-index:8;padding:16px}
 .warpanel.on{display:flex}
 .warpanel .inner{width:100%;max-width:430px;max-height:86%;overflow-y:auto;background:#12303D;border-radius:20px;
   padding:16px;direction:rtl;color:#EAF3F7}
@@ -178,6 +180,77 @@ input.name-input:focus{border-color:#2E8BE6}
 .wrow button.locked{background:rgba(255,255,255,.15);color:#B9CBD4}
 .wrow .ic{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
 .warpanel .close{width:100%;margin-top:12px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;padding:12px;font-weight:900}
+#war-home{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;padding:18px;background:linear-gradient(180deg,#1B4A63 0%,#2E6E8E 45%,#7FB3C4 100%)}
+#war-home.on{display:flex}
+#war-home .t{font-size:44px;font-weight:900;color:#fff;text-shadow:0 8px 22px rgba(0,0,0,.35);letter-spacing:1px}
+#war-home .sub{font-size:13px;font-weight:800;color:rgba(255,255,255,.85);margin-bottom:6px}
+#war-home-chars{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px}
+.hchar{background:rgba(255,255,255,.12);border:3px solid transparent;border-radius:18px;padding:6px 4px 4px;
+  display:flex;flex-direction:column;align-items:center;width:78px}
+.hchar canvas{width:60px;height:60px}
+.hchar .nm{color:#fff;font-weight:900;font-size:11px;margin-top:2px}
+.hchar.sel{border-color:#F5B301;background:rgba(245,179,1,.22)}
+.hchar.locked{opacity:.45}
+#war-home .door{width:100%;max-width:320px;border:0;border-radius:18px;padding:15px;font-weight:900;
+  font-size:18px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+#war-play{background:#F5B301;color:#2B1A12}
+#war-online2{background:#3E8E5A;color:#fff}
+#war-shop2{background:#2E6E8E;color:#fff}
+#war-prof2{background:rgba(255,255,255,.9);color:#2B1A12}
+/* --- the shop --- */
+#war-shop .inner.shop2{width:100%;max-width:360px;max-height:88vh;overflow:auto;display:block;
+  background:linear-gradient(170deg,#143542,#0E2732);border-radius:22px;padding:14px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.shop-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.chip2{display:flex;align-items:center;gap:5px;border-radius:14px;padding:7px 11px;font-weight:900;font-size:13px;
+  background:rgba(255,255,255,.09);color:#EAF3F7;border:1px solid rgba(255,255,255,.12)}
+.chip2.coins{color:#FFD75E;font-size:15px}
+.close2{margin-right:auto;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);
+  color:#fff;font-size:14px;font-weight:900}
+.shop-tabs{display:flex;gap:8px;margin-bottom:12px}
+.shop-tabs .tab{flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#BFD6E0;
+  border-radius:13px;padding:10px;font-weight:900;font-size:14px}
+.shop-tabs .tab.on{background:#F5B301;color:#2B1A12;border-color:#F5B301;box-shadow:0 6px 16px rgba(245,179,1,.28)}
+.scard{display:flex;align-items:center;gap:12px;border-radius:18px;padding:11px 12px;margin-bottom:10px;
+  background:linear-gradient(160deg,#1D4658,#14313D);border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+.scard .ic{width:60px;height:60px;flex:0 0 60px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 32% 26%,#356C82,#102A35);box-shadow:inset 0 2px 6px rgba(255,255,255,.14),0 4px 10px rgba(0,0,0,.3)}
+.scard .ic svg{width:42px;height:42px}
+.scard .ic.ch{box-shadow:inset 0 2px 8px rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.3)}
+.scard .body{flex:1;min-width:0}
+.scard .nm{font-weight:900;font-size:15px;color:#fff;margin-bottom:3px}
+.scard .st{font-size:11.5px;font-weight:800;color:#9FB8C4;display:flex;gap:8px;flex-wrap:wrap}
+.scard .st b{color:#CFE6EF}
+.scard .buy{border:0;border-radius:13px;padding:9px 12px;font-weight:900;font-size:12.5px;color:#2B1A12;
+  background:linear-gradient(#FFD75E,#F5B301);box-shadow:0 5px 12px rgba(245,179,1,.3);white-space:nowrap}
+.scard .owned{border:0;border-radius:13px;padding:9px 12px;font-weight:900;font-size:12.5px;color:#9FE3B8;
+  background:rgba(95,179,122,.18);border:1px solid rgba(95,179,122,.45);white-space:nowrap}
+.scard .locked{border:0;border-radius:13px;padding:9px 12px;font-weight:900;font-size:12.5px;color:#8FA6B0;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.scard.lockedcard{opacity:.62}
+.scard.ownedcard{border-color:rgba(95,179,122,.45);box-shadow:0 8px 18px rgba(0,0,0,.35),0 0 0 1px rgba(95,179,122,.25) inset}
+#war-home .share{margin:6px 0 12px;border:0;border-radius:20px;padding:9px 20px;font-weight:900;
+  font-size:13px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28)}
+#war-over .share2{background:#2E7D5B;color:#fff;margin:0 6px 0 0}
+#war-owner{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);display:none;gap:6px;
+  background:rgba(8,24,32,.92);border-radius:14px;padding:8px}
+#war-owner.on{display:flex}
+#war-owner input{width:110px;border:0;border-radius:10px;padding:9px;text-align:center;font-weight:900;
+  font-size:13px;direction:ltr;background:#0C2230;color:#fff}
+#war-owner button{border:0;border-radius:10px;padding:9px 12px;font-weight:900;font-size:12px;background:#F5B301;color:#2B1A12}
+#war-home .ver{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:rgba(255,255,255,.5);
+  font-size:11px;font-weight:800}
+#war-move{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);left:0;right:0;
+  display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;pointer-events:auto}
+#war-move.off{opacity:.35}
+#war-move .mv{width:46px;height:38px;border-radius:12px;border:0;background:rgba(8,24,32,.65);
+  color:#fff;font-size:16px;font-weight:900}
+#war-move .mbar{position:relative;width:150px;height:16px;border-radius:9px;background:rgba(8,24,32,.6);
+  overflow:hidden;display:flex;align-items:center;justify-content:center}
+#war-move .mfill{position:absolute;left:0;top:0;bottom:0;background:#5FB37A;opacity:.85}
+#war-move .mbar span{position:relative;font-size:11px;font-weight:900;color:#fff;direction:ltr}
 #netover .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#F0A24A;margin-left:8px;
   animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
@@ -354,6 +427,22 @@ input.name-input:focus{border-color:#2E8BE6}
     </div>
     <div id="war-emotes"></div>
 
+    <div id="war-home">
+      <div class="t">مدفعية</div>
+      <div class="sub">اختار شخصيتك وابدأ</div>
+      <button id="war-share-home" class="share">شارك اللعبة</button>
+      <div id="war-home-chars"></div>
+      <button class="door" id="war-play">العب</button>
+      <button class="door" id="war-online2">أونلاين مع صاحبك</button>
+      <button class="door" id="war-shop2">المتجر</button>
+      <button class="door" id="war-prof2">بروفايلي</button>
+      <div class="ver">v1.0</div>
+      <div id="war-owner" class="opanel">
+        <input id="war-owner-in" inputmode="text" placeholder="كود" autocomplete="off">
+        <button id="war-owner-go">تفعيل</button>
+      </div>
+    </div>
+
     <div class="warpanel" id="war-online"><div class="inner">
       <h3>اللعب أونلاين</h3>
       <div style="font-size:12px;color:#9FB8C4;font-weight:800;margin-bottom:8px">الاتنين لازم يكونوا على نفس النسخة. صاحب الغرفة بيعمل كود والتاني بيدخله.</div>
@@ -366,10 +455,17 @@ input.name-input:focus{border-color:#2E8BE6}
       <button class="close" id="war-online-close">رجوع</button>
     </div></div>
 
-    <div class="warpanel" id="war-shop"><div class="inner">
-      <h3>متجر الأسلحة والشخصيات</h3>
+    <div class="warpanel" id="war-shop"><div class="inner shop2">
+      <div class="shop-top">
+        <div class="chip2 coins"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10" fill="#F5B301"/><circle cx="12" cy="12" r="7" fill="#FFD75E"/><path d="M12 7v10M9.4 9.6h4a1.9 1.9 0 0 1 0 3.8h-3a1.9 1.9 0 0 0 0 3.8h4" stroke="#8A5B00" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span id="war-shop-coins">0</span></div>
+        <div class="chip2 lv">لفل <span id="war-shop-lv">1</span></div>
+        <button class="close2" id="war-shop-close">✕</button>
+      </div>
+      <div class="shop-tabs">
+        <button class="tab on" data-tab="w">الأسلحة</button>
+        <button class="tab" data-tab="c">الشخصيات</button>
+      </div>
       <div id="war-shop-list"></div>
-      <button class="close" id="war-shop-close">رجوع</button>
     </div></div>
 
     <div class="warpanel" id="war-prof"><div class="inner">
@@ -379,6 +475,11 @@ input.name-input:focus{border-color:#2E8BE6}
     </div></div>
     <div class="war-read"><span id="war-ang">45°</span><span id="war-pow">55%</span></div>
     <div id="war-banner"></div>
+    <div id="war-move">
+      <button class="mv" id="war-left">◀</button>
+      <div class="mbar"><div class="mfill" id="war-move-bar" style="width:100%"></div><span id="war-move-n">120</span></div>
+      <button class="mv" id="war-right">▶</button>
+    </div>
     <div class="war-bot" id="war-weps">
       <div class="wep sel">قذيفة</div>
       <div class="wep">قنبلة</div>
@@ -392,6 +493,7 @@ input.name-input:focus{border-color:#2E8BE6}
     <div id="war-over"><div class="box">
       <div class="t" id="war-res">كسبت الماتش!</div>
       <div id="war-reward" style="font-weight:900;color:#F5D48A;margin-bottom:14px"></div>
+      <button id="war-share-res" class="share2">شارك النتيجة</button>
       <button id="war-again">العب تاني</button>
     </div></div>
   </div>
