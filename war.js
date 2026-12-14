@@ -3,6 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
+  const VERSION = '1.0';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -190,6 +191,8 @@
     const lv = lvlNow();
     const n = document.getElementById('war-lvl-n');
     if (n) n.textContent = lv;
+    const vv = document.querySelector('#war-home .ver');
+    if (vv) vv.textContent = 'v' + VERSION;
     const hc = document.getElementById('war-home-coins');
     if (hc) hc.textContent = isOwner() ? '∞' : (st().coins || 0);
     const hl = document.getElementById('war-home-lv');
@@ -285,7 +288,8 @@
     let html = '<div class="wrow"><div class="nm">لفل ' + lv + '<div class="sub">' + li.into + ' / ' + li.need + ' XP للمستوى الجاي</div></div>' +
       '<div class="ic">' + ICONS.heart + '</div></div>' +
       '<div class="wrow"><div class="nm">' + (s.coins || 0) + ' كوين<div class="sub">رصيدك</div></div><div class="ic">' + ICONS.laugh + '</div></div>' +
-      '<div class="wrow"><div class="nm">' + rec.w + ' فوز · ' + rec.l + ' خسارة<div class="sub">' + (played ? ('كسبت ' + pct + '% من ' + played + ' ماتش') : 'لسه ما لعبتش') + '</div></div><div class="ic">' + ICONS.fire + '</div></div>';
+      '<div class="wrow"><div class="nm">' + rec.w + ' فوز · ' + rec.l + ' خسارة<div class="sub">' + (played ? ('كسبت ' + pct + '% من ' + played + ' ماتش') : 'لسه ما لعبتش') + '</div></div><div class="ic">' + ICONS.fire + '</div></div>' +
+      '<div style="text-align:center;font-size:11.5px;font-weight:800;color:#8FA6B0;margin-top:8px">مدفعية · الإصدار ' + VERSION + '</div>';
     if (w.history.length) {
       html += '<h3 style="margin-top:14px">آخر الماتشات</h3>';
       w.history.slice(0, 8).forEach(function (m) {
