@@ -73,6 +73,21 @@
              a2: M.a2 * (0.6 + r() * 0.8), p2: M.p2 * (0.8 + r() * 0.5), f2: r() * 6.28 };
   }
   function terrain() { if (!S.terrain) S.terrain = makeTerrain(0, 7); return S.terrain; }
+  function rocksFor(t) {
+    const r = rnd2((Math.round(t.f1 * 1000) + Math.round(t.f2 * 1000) + Math.round(t.a1 * 10) + Math.round(t.p1 * 10)) >>> 0);
+    const n = 2 + Math.floor(r() * 3);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const x = 200 + r() * 780;
+      out.push({ x: Math.round(x), r: 20 + Math.round(r() * 16) });
+    }
+    out.sort(function (a, b) { return a.x - b.x; });
+    return out;
+  }
+  function rocks() {
+    if (!S.terrain._rocks) S.terrain._rocks = rocksFor(S.terrain);
+    return S.terrain._rocks;
+  }
   function mapNow() { return MAPS[(terrain().map) | 0] || MAPS[0]; }
   function groundY(x) {
     const t = terrain();
@@ -711,6 +726,27 @@
       c.beginPath(); c.ellipse(r[0], r[1], r[2], r[3], 0, 0, Math.PI * 2); c.fill();
     });
 
+    // ---- rocks standing in the way ----
+    rocks().forEach(function (o) {
+      const gy = groundY(o.x);
+      c.fillStyle = 'rgba(0,0,0,.22)';
+      c.beginPath(); c.ellipse(o.x + 4, gy + 4, o.r * 1.15, o.r * 0.34, 0, 0, Math.PI * 2); c.fill();
+      const rg = c.createLinearGradient(o.x, gy - o.r * 1.8, o.x, gy + 6);
+      rg.addColorStop(0, '#9AA6AC'); rg.addColorStop(0.55, '#6C777E'); rg.addColorStop(1, '#3F484E');
+      c.fillStyle = rg;
+      c.beginPath();
+      c.moveTo(o.x - o.r, gy + 2);
+      c.lineTo(o.x - o.r * 0.75, gy - o.r * 1.15);
+      c.lineTo(o.x - o.r * 0.1, gy - o.r * 1.7);
+      c.lineTo(o.x + o.r * 0.6, gy - o.r * 1.25);
+      c.lineTo(o.x + o.r, gy + 2);
+      c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.18)';
+      c.beginPath(); c.moveTo(o.x - o.r * 0.6, gy - o.r * 1.05);
+      c.lineTo(o.x - o.r * 0.1, gy - o.r * 1.6); c.lineTo(o.x + o.r * 0.15, gy - o.r * 1.1);
+      c.closePath(); c.fill();
+    });
+
     // ---- the ground the fighters stand on ----
     const gr = c.createLinearGradient(0, 900, 0, H);
     gr.addColorStop(0, MP.g1); gr.addColorStop(0.45, MP.g2); gr.addColorStop(1, MP.g3);
@@ -1224,6 +1260,16 @@
           boom(s.x, s.y, w);
           S.shell = null; S.phase = 'boom';
           setTimeout(function () { if (S.open) nextTurn(); }, 700);
+          break;
+        }
+        const rk = rocks().filter(function (o) {
+          return Math.hypot(s.x - o.x, s.y - (groundY(o.x) - o.r * 0.8)) < o.r;
+        })[0];
+        if (rk) {
+          boom(rk.x, groundY(rk.x) - rk.r, w);
+          S.shell = null; S.phase = 'boom';
+          banner('اتكسرت على الصخر');
+          setTimeout(function () { if (S.open) afterShot(); }, 700);
           break;
         }
         if (s.y >= groundY(s.x) || s.x < -40 || s.x > W + 40 || s.y > H + 200) {
