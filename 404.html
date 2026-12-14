@@ -35,6 +35,7 @@ h1{margin:6px 0 14px;font-family:'PuckDisplay','Noto Kufi Arabic',sans-serif;fon
 .how ol{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.9;color:#204055}
 .foot{margin-top:18px;font-size:11.5px;color:#0E3B57;opacity:.6;line-height:1.7}
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F5A623'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%232E8BE6'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="wrap">
@@ -48,7 +49,7 @@ h1{margin:6px 0 14px;font-family:'PuckDisplay','Noto Kufi Arabic',sans-serif;fon
     <div class="hint">لو التطبيق مش متسطّب عندك: نزّله من الزرار اللي تحت، وبعد كده افتح اللينك ده تاني، أو اكتب الكود في «عندي كود» جوه اللعبة.</div>
   </div>
 
-  <a class="dl" href="/puck.apk">نزّل التطبيق</a>
+  <a class="dl" href="/puck.apk" download="puck.apk">نزّل التطبيق</a>
   <div class="meta">أندرويد · نسخة 1.6.21 · 426 كيلوبايت · ملف موقّع</div>
 
   <div class="shots">
@@ -79,42 +80,28 @@ h1{margin:6px 0 14px;font-family:'PuckDisplay','Noto Kufi Arabic',sans-serif;fon
 </script>
 
 <script>
-/* Always show the version the site is actually serving.
-   GitHub Pages pins every file to a 10 minute cache (cache-control: max-age=600),
-   so a freshly deployed page or apk can look old for a few minutes. This asks the
-   repo itself for version.json (bypassing both the browser cache and the CDN copy)
-   and fixes the version text and the download link to the exact build. */
-(function(){
+/* Show the version the site is really serving. One same-origin fetch, no third party,
+   with a hard timeout so it can never sit there waiting. */
+(function () {
   var BAKED = '1.6.21';
   var meta = document.querySelector('.meta');
   var dl = document.querySelector('a.dl');
-  function cmp(a,b){var x=a.split('.').map(Number),y=b.split('.').map(Number);
-    for(var i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
-  function apply(o){
-    if(!o||!o.v||cmp(o.v,BAKED)<=0)return;
-    if(meta&&o.size)meta.textContent='أندرويد · نسخة '+o.v+' · '+o.size+' · ملف موقّع';
-    if(dl&&o.file)dl.setAttribute('href','/'+o.file);
+  function cmp(a, b) {
+    var x = a.split('.').map(Number), y = b.split('.').map(Number);
+    for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); }
+    return 0;
   }
-  function api(){
-    return fetch('https://api.github.com/repos/diabhelmia/diabhelmia.github.io/contents/version.json?ref=main&t='+Date.now(),
-      {cache:'no-store'})
-      .then(function(r){return r.json();})
-      .then(function(j){return JSON.parse(atob(j.content.replace(/\s/g,'')));})
-      .catch(function(){return null;});
+  function apply(o) {
+    if (!o || !o.v || cmp(o.v, BAKED) <= 0) return;
+    if (meta && o.size) meta.textContent = 'أندرويد · نسخة ' + o.v + ' · ' + o.size + ' · ملف موقّع';
+    if (dl && o.file) dl.setAttribute('href', '/' + o.file);
   }
-  function raw(){
-    return fetch('/version.json?t='+Date.now(),{cache:'no-store'})
-      .then(function(r){return r.json();}).catch(function(){return null;});
-  }
-  function check(){
-    api().then(function(a){
-      if(a){apply(a);return;}
-      raw().then(apply);
-    });
-  }
-  check();
-  window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+  var done = false;
+  var stop = setTimeout(function () { done = true; }, 2500);
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (o) { if (!done) { clearTimeout(stop); apply(o); } })
+    .catch(function () {});
 })();
 </script>
 </body>
