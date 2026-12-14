@@ -38,13 +38,45 @@
     knock: { p: 0, b: 0 }, scorch: [], rings: [], smoke: [],
     myChar: 'fox', peerChar: 'wolf', turnT: 20,
     pos: { p: 110, b: 1010 }, moveLeft: 120, moveMax: 120,
+    terrain: null,
     dmg: [],
     scale: 1, ox: 0, oy: 0
   };
 
   // ---------- ground ----------
+  const MAPS = [
+    { id: 'hill', name: 'التلّة', prop: 'tree',
+      sky: ['#1F5E86', '#5FA3C0', '#A8CFD6', '#DCEBD8'], far: '#6E93A6', mid: '#4F8A6E',
+      g1: '#5C9450', g2: '#3E6E3C', g3: '#27462A', edge: 'rgba(198,232,160,.85)', tuft: 'rgba(150,205,120,.75)',
+      sun: '#FFF6C8', h0: 960, a1: 62, p1: 260, a2: 30, p2: 97 },
+    { id: 'desert', name: 'الصحرا', prop: 'cactus',
+      sky: ['#3E6FA8', '#8FB6CC', '#E4D6B4', '#F3E4C0'], far: '#C9A97A', mid: '#D9BC8A',
+      g1: '#E3C48C', g2: '#C9A468', g3: '#9C7A48', edge: 'rgba(255,236,190,.9)', tuft: 'rgba(214,186,128,.8)',
+      sun: '#FFF1C0', h0: 968, a1: 34, p1: 340, a2: 16, p2: 130 },
+    { id: 'snow', name: 'الجبل', prop: 'pine',
+      sky: ['#2E5C86', '#7FA8C4', '#C7DCE8', '#EFF6FA'], far: '#8FA9BC', mid: '#AEC4D2',
+      g1: '#EAF4F8', g2: '#C6D8E2', g3: '#9FB6C4', edge: 'rgba(255,255,255,.95)', tuft: 'rgba(220,236,244,.9)',
+      sun: '#FFFFFF', h0: 950, a1: 86, p1: 230, a2: 40, p2: 84 },
+    { id: 'city', name: 'المدينة', prop: 'building',
+      sky: ['#26365C', '#5A6E9E', '#B79AA8', '#F0C9A8'], far: '#4A5A78', mid: '#3A4661',
+      g1: '#6B7280', g2: '#4E5561', g3: '#343A45', edge: 'rgba(210,220,235,.7)', tuft: 'rgba(160,170,190,.55)',
+      sun: '#FFD9A0', h0: 966, a1: 30, p1: 300, a2: 14, p2: 110 }
+  ];
+  function rnd2(seed) {                    // small deterministic generator for the terrain
+    let t = seed >>> 0;
+    return function () { t = (t * 1664525 + 1013904223) >>> 0; return t / 4294967296; };
+  }
+  function makeTerrain(mapIdx, seed) {
+    const M = MAPS[mapIdx] || MAPS[0];
+    const r = rnd2(seed || 1);
+    return { map: mapIdx, h0: M.h0, a1: M.a1 * (0.7 + r() * 0.6), p1: M.p1 * (0.8 + r() * 0.5), f1: r() * 6.28,
+             a2: M.a2 * (0.6 + r() * 0.8), p2: M.p2 * (0.8 + r() * 0.5), f2: r() * 6.28 };
+  }
+  function terrain() { if (!S.terrain) S.terrain = makeTerrain(0, 7); return S.terrain; }
+  function mapNow() { return MAPS[(terrain().map) | 0] || MAPS[0]; }
   function groundY(x) {
-    return 960 + 62 * Math.sin(x / 260) + 30 * Math.sin(x / 97 + 1.3) + 14 * Math.sin(x / 41 + 0.4);
+    const t = terrain();
+    return t.h0 + t.a1 * Math.sin(x / t.p1 + t.f1) + t.a2 * Math.sin(x / t.p2 + t.f2);
   }
   const START_X = { p: 110, b: 1010 };
   function charPos(who) {
@@ -546,16 +578,17 @@
     c.scale(S.scale, S.scale);
 
     // ---- sky ----
+    const MP = mapNow();
     const sky = c.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#1F5E86'); sky.addColorStop(0.35, '#5FA3C0'); sky.addColorStop(0.7, '#A8CFD6'); sky.addColorStop(1, '#DCEBD8');
+    sky.addColorStop(0, MP.sky[0]); sky.addColorStop(0.35, MP.sky[1]); sky.addColorStop(0.7, MP.sky[2]); sky.addColorStop(1, MP.sky[3]);
     c.fillStyle = sky; c.fillRect(0, 0, W, H);
 
     // sun with a soft glow
     const sx = 760, sy = 210;
     const glow = c.createRadialGradient(sx, sy, 20, sx, sy, 260);
-    glow.addColorStop(0, 'rgba(255,246,200,.85)'); glow.addColorStop(1, 'rgba(255,246,200,0)');
+    glow.addColorStop(0, MP.sun); glow.addColorStop(1, 'rgba(255,246,200,0)');
     c.fillStyle = glow; c.beginPath(); c.arc(sx, sy, 260, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#FFF6C8'; c.beginPath(); c.arc(sx, sy, 52, 0, Math.PI * 2); c.fill();
+    c.fillStyle = MP.sun; c.beginPath(); c.arc(sx, sy, 52, 0, Math.PI * 2); c.fill();
 
     // clouds: soft stacked ellipses, drifting slowly
     function cloud(cx, cy, k, alpha) {
@@ -572,15 +605,16 @@
     cloud(((120 + drift * 0.8) % (W + 400)) - 200, 400, 0.9, .40);
 
     // ---- far mountains ----
-    c.fillStyle = '#6E93A6';
+    c.fillStyle = MP.far;
     c.beginPath(); c.moveTo(0, H);
-    for (let x = 0; x <= W; x += 10) c.lineTo(x, 700 + 150 * Math.sin(x / 380 + 1.2) + 70 * Math.sin(x / 150 + 0.4));
+    const FA = MP.id === 'city' ? 0.25 : 1;
+    for (let x = 0; x <= W; x += 10) c.lineTo(x, 700 + FA * (150 * Math.sin(x / 380 + 1.2) + 70 * Math.sin(x / 150 + 0.4)));
     c.lineTo(W, H); c.closePath(); c.fill();
 
     // ---- mid hills ----
-    c.fillStyle = '#4F8A6E';
+    c.fillStyle = MP.mid;
     c.beginPath(); c.moveTo(0, H);
-    for (let x = 0; x <= W; x += 10) c.lineTo(x, 880 + 80 * Math.sin(x / 300 + 2.4) + 34 * Math.sin(x / 120 + 1));
+    for (let x = 0; x <= W; x += 10) c.lineTo(x, 880 + 0.7 * (80 * Math.sin(x / 300 + 2.4) + 34 * Math.sin(x / 120 + 1)));
     c.lineTo(W, H); c.closePath(); c.fill();
 
     // trees on the mid hills
@@ -594,29 +628,63 @@
       c.fillStyle = 'rgba(255,255,255,.12)';
       c.beginPath(); c.arc(tx - 8 * k, ty - 62 * k, 16 * k, 0, Math.PI * 2); c.fill();
     }
-    tree(70, 930, .9); tree(320, 905, .7); tree(700, 918, .8); tree(940, 935, .95);
+    function cactus(cx, cy, k) {
+      c.fillStyle = '#3F7C57';
+      c.fillRect(cx - 7 * k, cy - 52 * k, 14 * k, 54 * k);
+      c.fillRect(cx - 24 * k, cy - 36 * k, 10 * k, 22 * k);
+      c.fillRect(cx - 24 * k, cy - 20 * k, 20 * k, 9 * k);
+      c.fillRect(cx + 14 * k, cy - 44 * k, 10 * k, 24 * k);
+      c.fillRect(cx + 4 * k, cy - 28 * k, 20 * k, 9 * k);
+    }
+    function pine(cx, cy, k) {
+      c.fillStyle = '#2F4A55';
+      c.fillRect(cx - 5 * k, cy - 34 * k, 10 * k, 36 * k);
+      c.fillStyle = '#2E6B5E';
+      [[-30, -30], [-38, -52], [-44, -74]].forEach(function (e) {
+        c.beginPath(); c.moveTo(cx, cy + e[1] * k);
+        c.lineTo(cx - 30 * k, cy + e[0] * k); c.lineTo(cx + 30 * k, cy + e[0] * k); c.closePath(); c.fill();
+      });
+      c.fillStyle = 'rgba(255,255,255,.75)';
+      c.beginPath(); c.moveTo(cx, cy - 88 * k); c.lineTo(cx - 16 * k, cy - 70 * k);
+      c.lineTo(cx + 16 * k, cy - 70 * k); c.closePath(); c.fill();
+    }
+    function block(cx, cy, k, hh, ww) {
+      c.fillStyle = '#2C3648';
+      c.fillRect(cx - ww * k / 2, cy - hh * k, ww * k, hh * k);
+      c.fillStyle = 'rgba(255,214,150,.75)';
+      for (let yy = cy - hh * k + 10; yy < cy - 8; yy += 16) {
+        for (let xx = cx - ww * k / 2 + 6; xx < cx + ww * k / 2 - 8; xx += 14) {
+          if ((Math.round(xx) + Math.round(yy)) % 3) continue;
+          c.fillRect(xx, yy, 6, 7);
+        }
+      }
+    }
+    if (MP.prop === 'tree') { tree(70, 930, .9); tree(320, 905, .7); tree(700, 918, .8); tree(940, 935, .95); }
+    else if (MP.prop === 'cactus') { cactus(120, 940, .9); cactus(620, 930, .8); cactus(1010, 946, 1); }
+    else if (MP.prop === 'pine') { pine(140, 936, .85); pine(520, 924, .7); pine(980, 940, .9); }
+    else { block(150, 940, 1, 150, 70); block(360, 948, 1, 210, 80); block(640, 944, 1, 170, 64); block(920, 950, 1, 230, 84); }
 
     // rocks
-    c.fillStyle = '#6B7A72';
+    c.fillStyle = MP.id === 'snow' ? '#8FA6B4' : (MP.id === 'desert' ? '#B08B5C' : '#6B7A72');
     [[180, 948, 26, 14], [560, 940, 20, 11], [860, 952, 30, 16]].forEach(function (r) {
       c.beginPath(); c.ellipse(r[0], r[1], r[2], r[3], 0, 0, Math.PI * 2); c.fill();
     });
 
     // ---- the ground the fighters stand on ----
     const gr = c.createLinearGradient(0, 900, 0, H);
-    gr.addColorStop(0, '#5C9450'); gr.addColorStop(0.45, '#3E6E3C'); gr.addColorStop(1, '#27462A');
+    gr.addColorStop(0, MP.g1); gr.addColorStop(0.45, MP.g2); gr.addColorStop(1, MP.g3);
     c.fillStyle = gr;
     c.beginPath(); c.moveTo(0, H);
     for (let x = 0; x <= W; x += 8) c.lineTo(x, groundY(x));
     c.lineTo(W, H); c.closePath(); c.fill();
     // bright edge of the turf
-    c.strokeStyle = 'rgba(198,232,160,.85)'; c.lineWidth = 6; c.beginPath();
+    c.strokeStyle = MP.edge; c.lineWidth = 6; c.beginPath();
     for (let x = 0; x <= W; x += 8) { const y = groundY(x); if (x === 0) c.moveTo(x, y); else c.lineTo(x, y); }
     c.stroke();
     // grass tufts and pebbles along the line
     for (let x = 12; x < W; x += 46) {
       const y = groundY(x);
-      c.strokeStyle = 'rgba(150,205,120,.75)'; c.lineWidth = 3;
+      c.strokeStyle = MP.tuft; c.lineWidth = 3;
       c.beginPath(); c.moveTo(x, y - 2); c.lineTo(x - 6, y - 18); c.stroke();
       c.beginPath(); c.moveTo(x + 4, y - 2); c.lineTo(x + 9, y - 15); c.stroke();
     }
@@ -1244,12 +1312,19 @@
   function stateMsg() {
     const mine = S.hp.p, theirs = S.hp.b;
     return { t: 'st', hpH: mine, hpG: theirs, turn: S.turn === 'p' ? 'h' : 'g', wind: S.wind, w: S.weapon,
-             xh: Math.round(S.pos.p), xg: Math.round(S.pos.b) };
+             xh: Math.round(S.pos.p), xg: Math.round(S.pos.b),
+             tm: [S.terrain.map, Math.round(S.terrain.h0), Math.round(S.terrain.a1 * 10), Math.round(S.terrain.p1 * 10),
+                  Math.round(S.terrain.f1 * 100), Math.round(S.terrain.a2 * 10), Math.round(S.terrain.p2 * 10),
+                  Math.round(S.terrain.f2 * 100)] };
   }
   function adoptState(o) {
     // hpH is the host's health and hpG the guest's: each device puts its own fighter on the left
     if (S.role === 'host') { S.hp.p = o.hpH; S.hp.b = o.hpG; if (o.xh) { S.pos.p = o.xh; S.pos.b = o.xg; } }
     else { S.hp.p = o.hpG; S.hp.b = o.hpH; if (o.xg) { S.pos.p = o.xg; S.pos.b = o.xh; } }
+    if (o.tm && S.role !== 'host') {
+      S.terrain = { map: o.tm[0], h0: o.tm[1], a1: o.tm[2] / 10, p1: o.tm[3] / 10, f1: o.tm[4] / 100,
+                    a2: o.tm[5] / 10, p2: o.tm[6] / 10, f2: o.tm[7] / 100 };
+    }
     S.moveLeft = S.moveMax;
     const myTurn = (S.role === 'host') ? (o.turn === 'h') : (o.turn === 'g');
     S.turn = myTurn ? 'p' : 'b';
@@ -1407,7 +1482,11 @@
     S.shots.p = 0; S.shots.b = 0; S.shell = null; S.parts = []; S.dmg = [];
     S.wind = Math.round(rnd(-40, 40)); S.weapon = 0; S.aim.ang = 45; S.aim.pow = 55; S.turnT = 20;
     S.pos = { p: START_X.p, b: START_X.b }; S.moveLeft = S.moveMax;
+    if (!S.online || S.role === 'host') {
+      S.terrain = makeTerrain(Math.floor(Math.random() * MAPS.length), (Math.random() * 1e9) | 0);
+    }
     S.flash = 0; S.shake = 0; S.banner = ''; S.bannerT = 0;
+    if (!S.online || S.role === 'host') { S.banner = 'خريطة ' + mapNow().name; S.bannerT = 2.2; }
     hud();
   }
 
