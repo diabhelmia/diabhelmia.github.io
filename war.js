@@ -1109,7 +1109,9 @@
     return { t: 'st', hpH: mine, hpG: theirs, turn: S.turn === 'p' ? 'h' : 'g', wind: S.wind, w: S.weapon };
   }
   function adoptState(o) {
-    S.hp.p = o.hpH; S.hp.b = o.hpG;
+    // hpH is the host's health and hpG the guest's: each device puts its own fighter on the left
+    if (S.role === 'host') { S.hp.p = o.hpH; S.hp.b = o.hpG; }
+    else { S.hp.p = o.hpG; S.hp.b = o.hpH; }
     const myTurn = (S.role === 'host') ? (o.turn === 'h') : (o.turn === 'g');
     S.turn = myTurn ? 'p' : 'b';
     S.wind = o.wind; S.weapon = o.w | 0; S.turnT = 20;
