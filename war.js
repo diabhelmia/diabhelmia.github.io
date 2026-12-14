@@ -726,27 +726,6 @@
       c.beginPath(); c.ellipse(r[0], r[1], r[2], r[3], 0, 0, Math.PI * 2); c.fill();
     });
 
-    // ---- rocks standing in the way ----
-    rocks().forEach(function (o) {
-      const gy = groundY(o.x);
-      c.fillStyle = 'rgba(0,0,0,.22)';
-      c.beginPath(); c.ellipse(o.x + 4, gy + 4, o.r * 1.15, o.r * 0.34, 0, 0, Math.PI * 2); c.fill();
-      const rg = c.createLinearGradient(o.x, gy - o.r * 1.8, o.x, gy + 6);
-      rg.addColorStop(0, '#9AA6AC'); rg.addColorStop(0.55, '#6C777E'); rg.addColorStop(1, '#3F484E');
-      c.fillStyle = rg;
-      c.beginPath();
-      c.moveTo(o.x - o.r, gy + 2);
-      c.lineTo(o.x - o.r * 0.75, gy - o.r * 1.15);
-      c.lineTo(o.x - o.r * 0.1, gy - o.r * 1.7);
-      c.lineTo(o.x + o.r * 0.6, gy - o.r * 1.25);
-      c.lineTo(o.x + o.r, gy + 2);
-      c.closePath(); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.18)';
-      c.beginPath(); c.moveTo(o.x - o.r * 0.6, gy - o.r * 1.05);
-      c.lineTo(o.x - o.r * 0.1, gy - o.r * 1.6); c.lineTo(o.x + o.r * 0.15, gy - o.r * 1.1);
-      c.closePath(); c.fill();
-    });
-
     // ---- the ground the fighters stand on ----
     const gr = c.createLinearGradient(0, 900, 0, H);
     gr.addColorStop(0, MP.g1); gr.addColorStop(0.45, MP.g2); gr.addColorStop(1, MP.g3);
@@ -770,6 +749,27 @@
       c.fillStyle = 'rgba(120,130,110,.55)';
       c.beginPath(); c.ellipse(x, y + 14, 9, 5, 0, 0, Math.PI * 2); c.fill();
     }
+
+    // ---- rocks standing in the way ----
+    rocks().forEach(function (o) {
+      const gy = groundY(o.x);
+      c.fillStyle = 'rgba(0,0,0,.22)';
+      c.beginPath(); c.ellipse(o.x + 4, gy + 4, o.r * 1.15, o.r * 0.34, 0, 0, Math.PI * 2); c.fill();
+      const rg = c.createLinearGradient(o.x, gy - o.r * 1.8, o.x, gy + 6);
+      rg.addColorStop(0, '#9AA6AC'); rg.addColorStop(0.55, '#6C777E'); rg.addColorStop(1, '#3F484E');
+      c.fillStyle = rg;
+      c.beginPath();
+      c.moveTo(o.x - o.r, gy + 2);
+      c.lineTo(o.x - o.r * 0.75, gy - o.r * 1.15);
+      c.lineTo(o.x - o.r * 0.1, gy - o.r * 1.7);
+      c.lineTo(o.x + o.r * 0.6, gy - o.r * 1.25);
+      c.lineTo(o.x + o.r, gy + 2);
+      c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.18)';
+      c.beginPath(); c.moveTo(o.x - o.r * 0.6, gy - o.r * 1.05);
+      c.lineTo(o.x - o.r * 0.1, gy - o.r * 1.6); c.lineTo(o.x + o.r * 0.15, gy - o.r * 1.1);
+      c.closePath(); c.fill();
+    });
 
     // scorch marks stay on the ground
     S.scorch.forEach(function (s2) {
