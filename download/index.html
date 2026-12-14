@@ -3,75 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4FB8E8">
 <title>تحميل مدفعية</title>
 <style>
-  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-    background:linear-gradient(#4FB8E8 0%,#79CBEE 38%,#BFE6F5 68%,#8FD07A 100%);color:#12414F}
-  .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px 32px;box-sizing:border-box}
-  .icon{width:108px;height:108px;border-radius:28px;
-    box-shadow:0 16px 30px rgba(0,0,0,.5),0 6px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.3)}
-  h1{font-size:36px;margin:16px 0 4px;letter-spacing:1px;color:#12414F;
-    text-shadow:0 3px 0 rgba(255,255,255,.9),0 7px 0 rgba(255,255,255,.35),0 10px 18px rgba(0,0,0,.25)}
-  .tag{font-size:14px;font-weight:800;color:#1D4E5E;margin:0 0 16px;text-align:center;line-height:1.7;
-    text-shadow:0 2px 6px rgba(0,0,0,.35)}
-  .meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
-  .chip{background:rgba(255,255,255,.88);border:0;
-    border-radius:14px;padding:7px 12px;font-weight:900;font-size:12.5px;color:#123B4A;
-    box-shadow:0 4px 10px rgba(0,0,0,.15)}
-  .dl{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#2B1A12;font-weight:900;font-size:20px;
-    padding:18px 34px;border-radius:22px;background:linear-gradient(#FFB03A,#F18A22);color:#fff;
-    box-shadow:0 7px 0 #C4600F,0 12px 20px rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.45);
-    transition:transform .07s ease,box-shadow .07s ease}
-  .dl:active{transform:translateY(4px);box-shadow:0 2px 0 #A96A05,0 6px 12px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)}
-  .dl svg{width:24px;height:24px}
-  .alt{margin-top:18px;font-size:13px;font-weight:900;color:#1D4E5E}
-  .alt a{color:#1B5FA8;text-decoration:underline;text-underline-offset:3px}
-  .foot{margin-top:34px;padding-top:0;font-size:11.5px;color:rgba(18,59,74,.7);text-align:center;line-height:1.8}
-  .back{position:absolute;z-index:5;top:14px;left:14px;text-decoration:none;color:#1D4E5E;font-weight:900;font-size:13px;
-    background:rgba(255,255,255,.88);border-radius:12px;padding:7px 12px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
-
-  /* depth: layered sky, a lifted card, gloss and long soft shadows */
-  body{background:
-    radial-gradient(120% 60% at 50% -10%, #FFF6C8 0%, rgba(255,246,200,0) 55%),
-    linear-gradient(#4FB8E8 0%,#79CBEE 34%,#BFE6F5 62%,#A8D98E 84%,#7FC46A 100%);}
-  .wrap{position:relative}
-  .card{position:relative;border-radius:30px;padding:22px 16px 20px;margin:64px auto 0;max-width:330px;
-    background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.86));
-    box-shadow:0 2px 0 rgba(255,255,255,.9) inset,0 26px 40px -18px rgba(10,60,80,.45),0 8px 0 -2px rgba(255,255,255,.55);
-    transform:translateZ(0)}
-  .card::after{content:'';position:absolute;inset:0;border-radius:34px;pointer-events:none;
-    background:linear-gradient(160deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 38%)}
-  .icon{position:relative;width:104px;height:104px;margin:0 auto 6px;border-radius:26px;
-    background:linear-gradient(160deg,#2C4B5C,#12303D);
-    box-shadow:0 14px 26px -8px rgba(8,40,60,.55),0 3px 0 rgba(255,255,255,.25) inset}
-  .icon::after{content:'';position:absolute;inset:6px;border-radius:22px;
-    background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,0) 52%)}
-  .icon svg{position:relative;z-index:1}
-  h1{position:relative;z-index:1}
-  .dl{position:relative;box-shadow:0 7px 0 #C4600F,0 18px 26px -10px rgba(120,60,0,.55),inset 0 2px 0 rgba(255,255,255,.5)}
-  .dl:active{transform:translateY(4px);box-shadow:0 3px 0 #C4600F,0 8px 14px -8px rgba(120,60,0,.5),inset 0 2px 0 rgba(255,255,255,.4)}
-  .chip{box-shadow:0 3px 0 rgba(160,190,205,.55),0 8px 14px -8px rgba(10,60,80,.45)}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    color:#12414F;
+    background:
+      radial-gradient(120% 55% at 50% -8%, #FFF6C8 0%, rgba(255,246,200,0) 58%),
+      linear-gradient(#4FB8E8 0%, #7FCBEF 40%, #C3E8F6 66%, #9ED687 88%, #7CC468 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px 16px;
+  }
+  .card{
+    width:100%;max-width:344px;
+    background:linear-gradient(180deg,#FFFFFF 0%,#F7FCFE 100%);
+    border-radius:28px;
+    padding:26px 20px 22px;
+    text-align:center;
+    box-shadow:
+      0 2px 0 rgba(255,255,255,.9) inset,
+      0 28px 44px -20px rgba(10,60,80,.55),
+      0 10px 0 -6px rgba(255,255,255,.5);
+  }
+  .icon{
+    width:116px;height:116px;display:block;margin:0 auto;
+    border-radius:26px;
+    box-shadow:0 16px 26px -10px rgba(10,50,70,.65),0 4px 0 rgba(255,255,255,.35) inset;
+  }
+  h1{font-size:38px;line-height:1.1;margin:16px 0 6px;letter-spacing:.5px;color:#12414F;
+    text-shadow:0 3px 0 rgba(255,255,255,.95),0 8px 14px rgba(10,60,80,.18)}
+  .sub{font-size:15px;font-weight:800;color:#4A7286;margin:0 0 18px}
+  .meta{display:flex;gap:7px;justify-content:center;flex-wrap:nowrap;margin:0 0 22px}
+  .chip{
+    background:#EAF6FC;color:#12414F;font-weight:900;font-size:12.5px;white-space:nowrap;
+    padding:8px 10px;border-radius:12px;
+    box-shadow:0 3px 0 #CFE6F2,0 6px 12px -6px rgba(10,60,80,.35);
+  }
+  .dl{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;padding:18px 20px;border:0;border-radius:22px;
+    font-family:inherit;font-size:21px;font-weight:900;color:#fff;text-decoration:none;
+    background:linear-gradient(#FFB03A,#F18A22);
+    box-shadow:0 7px 0 #C4600F,0 20px 26px -12px rgba(140,70,0,.65),0 2px 0 rgba(255,255,255,.55) inset;
+    cursor:pointer;
+  }
+  .dl:active{transform:translateY(4px);box-shadow:0 3px 0 #C4600F,0 10px 16px -10px rgba(140,70,0,.6),0 2px 0 rgba(255,255,255,.5) inset}
+  .play{
+    display:block;margin-top:14px;padding:14px 18px;border-radius:18px;
+    font-size:16px;font-weight:900;color:#1B5FA8;text-decoration:none;
+    background:#fff;
+    box-shadow:0 5px 0 #CFE6F2,0 12px 20px -12px rgba(10,60,80,.5);
+  }
+  .play:active{transform:translateY(3px);box-shadow:0 2px 0 #CFE6F2}
+  .foot{margin:16px 2px 0;font-size:12px;font-weight:700;color:#6C8B9A;line-height:1.7}
 </style>
 </head>
 <body>
-<a class="back" href="/">العب على الموقع</a>
   <div class="card">
-<div class="wrap">
-  <img class="icon" src="icon.png" alt="مدفعية">
-  <h1>مدفعية</h1>
-  <p class="tag">لعبة مدفعية بين اتنين: تصوّب بالسحب، اضرب، واكسب.<br>أونلاين بكود غرفة مع صاحبك، أو لوحدك.</p>
-  <div class="meta">
-    <span class="chip">الإصدار 1.0</span>
-    <span class="chip">الحجم 126 كيلوبايت</span>
-    <span class="chip">آخر تحديث 15 ديسمبر 2026</span>
+    <img class="icon" src="icon.png" alt="مدفعية">
+    <h1>مدفعية</h1>
+    <p class="sub">لعبة مدفعية بين اتنين</p>
+    <div class="meta">
+      <span class="chip">الإصدار 1.2</span>
+      <span class="chip">230 كيلوبايت</span>
+      <span class="chip">أندرويد 7+</span>
+    </div>
+    <a class="dl" href="madf3ya.apk" download>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 18.5h15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+      حمّل التطبيق
+    </a>
+    <a class="play" href="/">العب على الموقع</a>
+    <p class="foot">التطبيق بيتسطب على الموبايل ويفتح من غير نت</p>
   </div>
-  <a class="dl" href="/downloads/madf3ya.apk" download>
-    <svg viewBox="0 0 24 24" fill="none" stroke="#2B1A12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-    حمّل التطبيق
-  </a>
-  <div class="alt">أو <a href="/">العب على الموقع من غير تحميل</a></div>
-  </div>
-  <div class="foot">أندرويد 7 وأحدث · التطبيق بيتسطب على الموبايل ويفتح من غير نت<br>النت محتاج بس للأونلاين</div>
-</div>
 </body>
 </html>
