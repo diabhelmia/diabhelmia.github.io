@@ -167,12 +167,15 @@
     }
   }
 
-  /* Try each broker until one accepts the connection. */
-  function connectAny(clientId, handlers, onAttempt) {
-    let idx = 0;
+  /* Try each broker until one accepts the connection. startIdx lets a room pin the broker both
+     phones try first, so they meet on the same server instead of drifting apart. */
+  function connectAny(clientId, handlers, onAttempt, startIdx) {
+    let idx = startIdx || 0;
+    let tries = 0;
     function attempt() {
-      if (idx >= BROKERS.length) return Promise.reject(new Error('all brokers unreachable'));
-      const b = BROKERS[idx++];
+      if (tries >= BROKERS.length) return Promise.reject(new Error('all brokers unreachable'));
+      const b = BROKERS[idx % BROKERS.length];
+      idx++; tries++;
       if (onAttempt) onAttempt(b.name);
       const c = new Mqtt(b, handlers);
       return c.connect(clientId, 7000).catch(function (e) {
