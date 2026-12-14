@@ -1454,20 +1454,25 @@
       sndCharge(true, S.aim.pow);
       c.setPointerCapture(ev.pointerId);
     });
+    // slingshot aim: pull back to load the power, move up/down to set the angle,
+    // let go and the shell flies
     c.addEventListener('pointermove', function (ev) {
       if (!S.aim.drag || !start) return;
       const p = toWorld(ev.clientX, ev.clientY);
-      const dx = p.x - start.x, dy = p.y - start.y;
-      const len = Math.hypot(dx, dy);
-      if (len < 6) return;
-      // pull back and away from the target: the shot goes opposite the drag
-      S.aim.ang = clamp(Math.atan2(-dy, -dx) * 180 / Math.PI, 0, 89);
-      S.aim.pow = clamp(len / 3.2, 8, 100);
+      const back = start.x - p.x;            // pulling towards your own side
+      const lift = p.y - start.y;            // down = higher arc
+      S.aim.pow = clamp(back / 5.5, 0, 100);
+      S.aim.ang = clamp(45 + lift * 0.18, 0, 90);
       sndChargeSet(S.aim.pow);
       hud();
     });
     c.addEventListener('pointerup', function () {
-      if (S.aim.drag) { S.aim.drag = false; start = null; sndCharge(false); }
+      if (!S.aim.drag) return;
+      S.aim.drag = false; start = null; sndCharge(false);
+      if (S.aim.pow >= 6) fire();
+    });
+    c.addEventListener('pointercancel', function () {
+      S.aim.drag = false; start = null; sndCharge(false);
     });
     const fb = document.getElementById('war-fire');
     if (fb) fb.addEventListener('click', function () { sndCharge(false); fire(); });
