@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.diab.puck",
+    "sha256_cert_fingerprints": ["07:FA:A6:24:57:50:E8:77:44:F5:16:E9:46:04:72:43:8A:02:B0:1B:F0:6C:48:C2:51:2E:0C:10:DC:20:C1:AA"]
+  }
+}]
