@@ -1236,7 +1236,7 @@
     if (S.phase === 'aim') {
       S.turnT -= dt;
       if (S.turnT <= 0) {
-        if (S.turn === 'p') { banner('خلص الوقت'); S.phase = 'boom'; setTimeout(function () { if (S.open) nextTurn(); }, 600); }
+        if (S.turn === 'p') { banner('خلص الوقت'); S.phase = 'boom'; setTimeout(function () { if (S.open) afterShot(); }, 600); }
         else S.turnT = 20;                   // the bot is not on a clock
       }
       hudT();
@@ -1259,7 +1259,7 @@
         if (hitBody) {
           boom(s.x, s.y, w);
           S.shell = null; S.phase = 'boom';
-          setTimeout(function () { if (S.open) nextTurn(); }, 700);
+          setTimeout(function () { if (S.open) afterShot(); }, 700);
           break;
         }
         const rk = rocks().filter(function (o) {
