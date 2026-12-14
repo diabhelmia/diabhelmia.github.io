@@ -181,42 +181,50 @@ input.name-input:focus{border-color:#2E8BE6}
 .wrow .ic{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
 .warpanel .close{width:100%;margin-top:12px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;padding:12px;font-weight:900}
 #war-home{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;
-  justify-content:flex-start;padding:12px 16px 12px;overflow:hidden}
+  justify-content:flex-start;padding:10px 14px 16px;overflow:hidden}
 #war-home.on{display:flex}
 #war-home .hbg{position:absolute;inset:0;z-index:0}
 #war-home .hbg svg{width:100%;height:100%;display:block}
-#war-home .htop{position:relative;z-index:2;display:flex;gap:8px;align-self:flex-start;margin-bottom:6px}
-.hchip{display:flex;align-items:center;gap:5px;border-radius:14px;padding:6px 11px;font-weight:900;font-size:12.5px;
-  background:rgba(8,24,32,.42);color:#EAF3F7;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(3px)}
-.hchip.coins{color:#FFD75E;font-size:14px}
-#war-home .t{position:relative;z-index:2;line-height:1.05;font-size:46px;font-weight:900;color:#fff;letter-spacing:2px;
-  text-shadow:0 4px 0 rgba(20,60,80,.55),0 14px 28px rgba(0,0,0,.45);margin-top:2px}
-#war-home .sub{position:relative;z-index:2;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.92);
-  margin-top:4px;margin-bottom:10px;text-shadow:0 2px 6px rgba(0,0,0,.4)}
-#war-home-chars{position:relative;z-index:2;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
-#war-home-chars .hchar{width:78px;border:1px solid rgba(255,255,255,.22);background:rgba(9,30,42,.72);
-  border-radius:16px;padding:5px 4px 3px;display:flex;flex-direction:column;align-items:center;gap:1px;
-  box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+#war-home .htop{position:relative;z-index:2;width:100%;display:flex;align-items:flex-start;justify-content:space-between;direction:ltr}
+#war-home .who{display:flex;align-items:center;gap:8px;direction:rtl}
+#war-home .ava{width:54px;height:54px;border-radius:50%;background:#fff;
+  border:0;box-shadow:0 3px 0 rgba(20,60,90,.2),0 8px 16px rgba(0,0,0,.18);overflow:hidden;
+  display:flex;align-items:center;justify-content:center}
+#war-home .ava canvas{width:54px;height:54px;display:block}
+#war-home .chips{display:flex;flex-direction:column;gap:5px}
+.hchip{display:flex;align-items:center;gap:5px;border-radius:12px;padding:5px 10px;font-weight:900;font-size:11.5px;
+  background:rgba(255,255,255,.88);color:#123B4A;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.hchip.coins{color:#B57A00;font-size:13px}
+#war-home .shopbtn{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;
+  border:0;border-radius:16px;padding:8px 11px;color:#1B5FA8;font-weight:900;font-size:11px;
+  background:#fff;box-shadow:0 3px 0 rgba(20,60,90,.2),0 10px 18px rgba(0,0,0,.18)}
+#war-home .shopbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #17394A,0 5px 10px rgba(0,0,0,.3)}
+#war-home .t{position:relative;z-index:2;line-height:1.5;font-size:44px;font-weight:900;letter-spacing:1px;
+  color:#12414F;margin-top:2px;padding:0 6px;
+  text-shadow:0 3px 0 rgba(255,255,255,.9),0 7px 0 rgba(255,255,255,.35),0 10px 18px rgba(0,0,0,.25)}
+#war-home .hero{position:relative;z-index:2;margin:8px 0 4px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.28))}
+#war-home .hero svg{display:block}
+#war-home-chars{position:relative;z-index:2;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:8px 0 10px}
+#war-home-chars .hchar{width:64px;border:0;background:rgba(255,255,255,.9);
+  border-radius:14px;padding:4px 3px 2px;display:flex;flex-direction:column;align-items:center;gap:0;
+  box-shadow:0 4px 10px rgba(0,0,0,.15)}
 #war-home-chars .hchar canvas{width:100%;height:auto;display:block}
-#war-home-chars .hchar .nm{font-size:11px;font-weight:900;color:#EAF3F7}
-#war-home-chars .hchar.on{border-color:#F5B301;box-shadow:0 0 0 2px rgba(245,179,1,.45),0 8px 18px rgba(0,0,0,.32)}
-#war-home .hhero{position:relative;z-index:2;margin-top:auto;display:flex;align-items:center;justify-content:center;
-  filter:drop-shadow(0 12px 20px rgba(0,0,0,.3))}
-#war-home .hhero svg{display:block}
-#war-home .doors{position:relative;z-index:2;width:100%;max-width:330px;display:flex;flex-direction:column;gap:10px;
-  margin-bottom:4px}
-#war-home .door{width:100%;border:0;border-radius:20px;padding:16px;font-weight:900;font-size:17px;color:#fff;
-  display:flex;align-items:center;justify-content:center;gap:9px;
-  box-shadow:0 10px 22px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28)}
-#war-home .door.play{background:linear-gradient(#FFD75E,#F0A81B);color:#2B1A12;font-size:20px;padding:18px;
-  box-shadow:0 12px 26px rgba(240,168,27,.42),inset 0 1px 0 rgba(255,255,255,.6)}
-#war-home .door.online{background:linear-gradient(#3E9C6B,#2A7A50)}
-#war-home .row2{display:flex;gap:10px}
-#war-home .door.half{flex:1;font-size:15px;padding:14px;background:linear-gradient(#3B6D86,#2A5468)}
-#war-home .share{position:relative;z-index:2;margin-top:10px;border:0;border-radius:20px;padding:9px 20px;
-  font-weight:900;font-size:13px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
-#war-home .ver{position:relative;z-index:2;margin-top:10px;padding-bottom:8px;text-align:center;
-  color:rgba(255,255,255,.55);font-size:11px;font-weight:800}
+#war-home-chars .hchar .nm{font-size:10px;font-weight:900;color:#123B4A}
+#war-home-chars .hchar.on{border-color:#F5B301;box-shadow:0 0 0 2px rgba(245,179,1,.45),0 8px 16px rgba(0,0,0,.32)}
+#war-home .doors{position:relative;z-index:2;width:100%;max-width:330px;display:flex;flex-direction:column;gap:9px;margin-top:auto}
+#war-home .door{width:100%;border:0;border-radius:18px;padding:14px;font-weight:900;font-size:17px;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+#war-home .door.play{background:linear-gradient(#FFB03A,#F18A22);color:#fff;font-size:23px;padding:15px;
+  box-shadow:0 7px 0 #C4600F,0 12px 20px rgba(0,0,0,.2)}
+#war-home .row2{display:flex;gap:9px}
+#war-home .door.half{flex:1;font-size:14px;padding:13px}
+#war-home .door.online{background:linear-gradient(#54B4F2,#2E8BE6);box-shadow:0 7px 0 #1D63AA,0 12px 20px rgba(0,0,0,.2)}
+#war-home .door.prof{background:rgba(255,255,255,.6);color:#1D4E5E;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+#war-home .share{position:relative;z-index:2;margin-top:8px;margin-bottom:14px;border:0;border-radius:18px;padding:8px 18px;
+  font-weight:900;font-size:12.5px;color:#1D4E5E;background:rgba(255,255,255,.62);
+  box-shadow:0 5px 0 rgba(0,0,0,.12)}
+#war-home .ver{position:absolute;left:0;right:0;bottom:3px;z-index:2;text-align:center;color:rgba(18,59,74,.55);
+  font-size:11px;font-weight:800}
 #war-owner{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:9;
   background:rgba(8,24,32,.94);border-radius:14px;padding:8px;box-shadow:0 10px 22px rgba(0,0,0,.45)}
 #war-owner.on{display:flex}
@@ -393,15 +401,12 @@ input.name-input:focus{border-color:#2E8BE6}
 #war-share-home,#war-over button,#war-owner button,#war-shop .close2,#war-online button,
 #war-make-room,#war-join-room{
   position:relative;border:0;transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease,filter .07s ease}
-#war-home .door.play{background:linear-gradient(#FFE08A 0%,#F7BE2E 45%,#DE9410 100%);
-  box-shadow:0 6px 0 #A96A05,0 14px 24px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.85),
-    inset 0 -3px 0 rgba(150,90,0,.35)}
-#war-home .door.online{background:linear-gradient(#5CC08A 0%,#38996A 45%,#24764F 100%);
-  box-shadow:0 6px 0 #185A3A,0 14px 22px rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.55),
-    inset 0 -3px 0 rgba(0,70,40,.3)}
-#war-home .door.half{background:linear-gradient(#5789A3 0%,#376C86 45%,#255268 100%);
-  box-shadow:0 6px 0 #17394A,0 12px 20px rgba(0,0,0,.36),inset 0 2px 0 rgba(255,255,255,.42),
-    inset 0 -3px 0 rgba(0,40,55,.3)}
+#war-home .door.play{background:linear-gradient(#FFB03A,#F18A22);color:#fff;
+  box-shadow:0 7px 0 #C4600F,0 12px 20px rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.45)}
+#war-home .door.online{background:linear-gradient(#54B4F2,#2E8BE6);
+  box-shadow:0 7px 0 #1D63AA,0 12px 20px rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.45)}
+#war-home .door.half{background:rgba(255,255,255,.66);color:#1D4E5E;
+  box-shadow:0 5px 0 rgba(0,0,0,.12),0 10px 16px rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.7)}
 #war-home .share{background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.10));
   box-shadow:0 4px 0 rgba(0,0,0,.22),0 10px 18px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.5)}
 #war-fire{background:linear-gradient(#FF9B5E 0%,#EE6F33 45%,#C9481A 100%);
@@ -456,75 +461,96 @@ input.name-input:focus{border-color:#2E8BE6}
         <svg viewBox="0 0 390 780" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#123A55"/><stop offset=".45" stop-color="#2C6E8F"/>
-              <stop offset=".75" stop-color="#7FB4C4"/><stop offset="1" stop-color="#D9E9DC"/>
+              <stop offset="0" stop-color="#4FB8E8"/><stop offset=".38" stop-color="#79CBEE"/>
+              <stop offset=".7" stop-color="#BFE6F5"/><stop offset="1" stop-color="#EAF6DC"/>
             </linearGradient>
             <radialGradient id="hsun" cx=".5" cy=".5" r=".5">
               <stop offset="0" stop-color="#FFF3C4" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/>
             </radialGradient>
           </defs>
           <rect width="390" height="780" fill="url(#hsky)"/>
-          <circle cx="300" cy="150" r="150" fill="url(#hsun)"/>
-          <circle cx="300" cy="150" r="34" fill="#FFF3C4"/>
-          <g fill="#FFFFFF" opacity=".55">
-            <ellipse cx="70" cy="86" rx="42" ry="17"/><ellipse cx="108" cy="95" rx="30" ry="13"/>
-            <ellipse cx="330" cy="300" rx="38" ry="15"/><ellipse cx="300" cy="308" rx="26" ry="12"/>
+          <circle cx="305" cy="132" r="150" fill="url(#hsun)"/>
+          <circle cx="305" cy="132" r="30" fill="#FFF3C4"/>
+          <g fill="#FFFFFF" opacity=".5">
+            <ellipse cx="72" cy="96" rx="40" ry="16"/><ellipse cx="106" cy="104" rx="28" ry="12"/>
+            <ellipse cx="330" cy="250" rx="34" ry="13"/><ellipse cx="304" cy="257" rx="24" ry="11"/>
           </g>
-          <path d="M0 560c60-40 120-40 180-14s130 20 210-16v250H0z" fill="#4F8A6E" opacity=".55"/>
-          <path d="M0 620c70-26 140-20 200 6s130 16 190-12v166H0z" fill="#3E7A5E" opacity=".8"/>
-          <path d="M0 680c80-22 150-10 210 10s120 12 180-10v100H0z" fill="#2F5F49"/>
-          <path d="M0 700c80-18 150-6 210 12s120 10 180-8v76H0z" fill="#254C3B"/>
+          <g stroke="#22384A" stroke-width="2.4" fill="none" opacity=".55">
+            <path d="M120 200q6-7 12 0q6-7 12 0"/><path d="M152 186q5-6 10 0q5-6 10 0"/><path d="M96 224q4-5 8 0q4-5 8 0"/>
+          </g>
+          <path d="M0 520c60-38 120-38 180-12s130 18 210-16v288H0z" fill="#8FD07A" opacity=".55"/>
+          <path d="M0 588c70-26 140-20 200 6s130 16 190-12v198H0z" fill="#6FBE63" opacity=".85"/>
+          <path d="M0 650c80-22 150-10 210 10s120 12 180-10v130H0z" fill="#4FA34F"/>
+          <path d="M0 690c80-18 150-6 210 12s120 10 180-8v86H0z" fill="#3C8A45"/>
+          <g fill="#2F7A3E" opacity=".9">
+            <path d="M60 664l14 26h-28z"/><path d="M60 646l12 22h-24z"/><rect x="57" y="686" width="6" height="12"/>
+            <path d="M332 676l12 22h-24z"/><path d="M332 660l10 18h-20z"/><rect x="329" y="694" width="6" height="10"/>
+          </g>
         </svg>
       </div>
+
       <div class="htop">
-        <div class="hchip coins"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="10" fill="#F5B301"/><circle cx="12" cy="12" r="7" fill="#FFD75E"/><path d="M12 7v10M9.4 9.6h4a1.9 1.9 0 0 1 0 3.8h-3a1.9 1.9 0 0 0 0 3.8h4" stroke="#8A5B00" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span id="war-home-coins">0</span></div>
-        <div class="hchip lv">لفل <span id="war-home-lv">1</span></div>
+        <div class="who">
+          <div class="ava"><canvas id="war-ava" width="120" height="120"></canvas></div>
+          <div class="chips">
+            <div class="hchip coins"><svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="10" fill="#F5B301"/><circle cx="12" cy="12" r="7" fill="#FFD75E"/><path d="M12 7v10M9.4 9.6h4a1.9 1.9 0 0 1 0 3.8h-3a1.9 1.9 0 0 0 0 3.8h4" stroke="#8A5B00" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span id="war-home-coins">0</span></div>
+            <div class="hchip lv">لفل <span id="war-home-lv">1</span></div>
+          </div>
+        </div>
+        <button class="shopbtn" id="war-shop2" aria-label="المتجر">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 8h14l-1.4 12H6.4z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8" fill="none" stroke="#fff" stroke-width="1.8"/></svg>
+          <span>المتجر</span>
+        </button>
       </div>
+
       <div class="t">مدفعية</div>
-      <div class="sub">اختار شخصيتك وابدأ المعركة</div>
-      <div id="war-home-chars"></div>
-      <div class="hhero">
-        <svg viewBox="0 0 260 170" width="250" height="164">
-          <defs>
-            <linearGradient id="hbarrel" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#7C8A94"/><stop offset=".45" stop-color="#3C4750"/><stop offset="1" stop-color="#1E262C"/>
-            </linearGradient>
-            <linearGradient id="hwood" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#B5772F"/><stop offset="1" stop-color="#6E4418"/>
-            </linearGradient>
-          </defs>
-          <ellipse cx="130" cy="158" rx="104" ry="12" fill="rgba(0,0,0,.28)"/>
-          <path d="M40 150c26-14 60-20 96-20s66 8 86 20z" fill="#2B5240"/>
+
+      <div class="hero">
+        <svg viewBox="0 0 340 190" width="330" height="184">
+          <ellipse cx="170" cy="176" rx="150" ry="12" fill="rgba(0,0,0,.22)"/>
+          <path d="M6 176c40-30 86-34 132-26 40 7 80 8 122-4 30-9 54-8 74 2v28H6z" fill="#2B5240"/>
+          <path d="M6 176c40-26 86-30 132-22 40 6 80 7 122-5" stroke="#3E7A5E" stroke-width="4" fill="none" opacity=".9"/>
+          <!-- dashed shell arc -->
+          <path d="M96 118q78-96 156 0" stroke="#FFE08A" stroke-width="4" stroke-dasharray="9 10" fill="none" opacity=".95"/>
+          <circle cx="174" cy="60" r="9" fill="#F2D06B" stroke="#8A6B12" stroke-width="2.5"/>
+          <path d="M174 52l4 8-4 8" stroke="#8A6B12" stroke-width="2" fill="none"/>
+          <!-- left fighter -->
           <g>
-            <rect x="52" y="86" width="128" height="30" rx="15" fill="url(#hbarrel)"/>
-            <rect x="168" y="82" width="34" height="38" rx="8" fill="#2A343B"/>
-            <circle cx="182" cy="101" r="7" fill="#0F1519"/>
-            <rect x="46" y="92" width="18" height="18" rx="6" fill="#5B6873"/>
-            <path d="M60 96h120" stroke="#9AA7B1" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+            <rect x="46" y="128" width="66" height="17" rx="8" fill="#39424A"/>
+            <rect x="104" y="124" width="22" height="24" rx="6" fill="#2A343B"/>
+            <circle cx="74" cy="152" r="17" fill="#B5772F" stroke="#5A3A16" stroke-width="3"/>
+            <circle cx="74" cy="152" r="5" fill="#5A3A16"/>
+            <circle cx="62" cy="112" r="15" fill="#7FD3C4" stroke="#2A5F52" stroke-width="3"/>
+            <circle cx="57" cy="109" r="3.4" fill="#12262A"/><circle cx="67" cy="109" r="3.4" fill="#12262A"/>
+            <path d="M56 118q6 5 12 0" stroke="#12262A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M50 100q12-12 26-2" stroke="#2E6B5E" stroke-width="6" fill="none" stroke-linecap="round"/>
           </g>
-          <circle cx="104" cy="128" r="26" fill="url(#hwood)" stroke="#3E2610" stroke-width="3"/>
-          <circle cx="104" cy="128" r="6" fill="#3E2610"/>
-          <path d="M104 102v52M78 128h52M86 110l36 36M122 110l-36 36" stroke="#7A4C1C" stroke-width="2.5" opacity=".8"/>
-          <path d="M150 128l22 14-6 12-24-14z" fill="#5A3A16"/>
-          <g fill="#EAF3F7" opacity=".55">
-            <circle cx="214" cy="74" r="12"/><circle cx="230" cy="64" r="9"/><circle cx="198" cy="62" r="8"/>
+          <!-- right fighter -->
+          <g>
+            <rect x="228" y="128" width="66" height="17" rx="8" fill="#39424A"/>
+            <rect x="212" y="124" width="22" height="24" rx="6" fill="#2A343B"/>
+            <circle cx="266" cy="152" r="17" fill="#B5772F" stroke="#5A3A16" stroke-width="3"/>
+            <circle cx="266" cy="152" r="5" fill="#5A3A16"/>
+            <circle cx="278" cy="112" r="15" fill="#F0A6B4" stroke="#8A2F44" stroke-width="3"/>
+            <circle cx="273" cy="109" r="3.4" fill="#2B1420"/><circle cx="283" cy="109" r="3.4" fill="#2B1420"/>
+            <path d="M272 118q6 5 12 0" stroke="#2B1420" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M290 100q-12-12-26-2" stroke="#8A2F44" stroke-width="6" fill="none" stroke-linecap="round"/>
           </g>
-          <circle cx="224" cy="52" r="4" fill="#F5B301"/>
+          <g fill="#EAF3F7" opacity=".6"><circle cx="176" cy="96" r="7"/><circle cx="190" cy="86" r="5"/><circle cx="162" cy="84" r="4.5"/></g>
         </svg>
       </div>
+
+      <div id="war-home-chars"></div>
+
       <div class="doors">
         <button class="door play" id="war-play">
           <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5l11 7-11 7z" fill="#2B1A12"/></svg>
           العب
         </button>
-        <button class="door online" id="war-online2">
-          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.5a5 5 0 0 1 6 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="20" r="1.6" fill="#fff"/></svg>
-          أونلاين مع صاحبك
-        </button>
         <div class="row2">
-          <button class="door half shop" id="war-shop2">
-            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 8h14l-1.4 12H6.4z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8" fill="none" stroke="#fff" stroke-width="1.8"/></svg>
-            المتجر
+          <button class="door half online" id="war-online2">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.5a5 5 0 0 1 6 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="20" r="1.6" fill="#fff"/></svg>
+            أونلاين
           </button>
           <button class="door half prof" id="war-prof2">
             <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
