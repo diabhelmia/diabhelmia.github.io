@@ -438,6 +438,11 @@ input.name-input:focus{border-color:#2E8BE6}
     inset 0 2px 0 rgba(255,255,255,.3)}
 
 
+#war-weps{display:none}
+.wepchip{background:rgba(8,24,32,.6);border-radius:12px;color:#F5D48A;font-weight:900;font-size:12px;padding:7px 11px}
+#war-pick-grid.weps{grid-template-columns:1fr 1fr 1fr}
+.pickcard .wicbig{display:flex;align-items:center;justify-content:center;height:52px}
+.pickcard .wicbig svg{width:52px;height:52px}
 </style>
 </head>
 <body>
@@ -452,6 +457,7 @@ input.name-input:focus{border-color:#2E8BE6}
     </div>
     <button id="war-close">×</button>
     <div id="war-top2">
+      <div id="war-wep-chip" class="wepchip">قذيفة</div>
       <div id="war-lvl"><span>لفل <b id="war-lvl-n">1</b></span><span id="war-xp"><i></i></span></div>
     </div>
     <div id="war-emotes"></div>
@@ -610,7 +616,7 @@ input.name-input:focus{border-color:#2E8BE6}
       <button id="war-fire">اضرب</button>
     </div>
     <div id="war-pick"><div class="inner">
-      <div class="h">اختار شخصيتك</div>
+      <div class="h" id="war-pick-h">اختار شخصيتك</div>
       <div id="war-pick-grid"></div>
     </div></div>
     <div id="war-over"><div class="box">
