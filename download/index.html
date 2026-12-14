@@ -9,76 +9,90 @@
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
   body{
-    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-    color:#12414F;
-    background:
-      radial-gradient(120% 55% at 50% -8%, #FFF6C8 0%, rgba(255,246,200,0) 58%),
-      linear-gradient(#4FB8E8 0%, #7FCBEF 40%, #C3E8F6 66%, #9ED687 88%, #7CC468 100%);
-    background-attachment:fixed;
-    min-height:100vh;
-    display:flex;align-items:center;justify-content:center;
-    padding:20px 16px;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#12414F;
+    background:linear-gradient(#4FB8E8 0%,#79CBEE 34%,#BFE6F5 62%,#A8D98E 84%,#7FC46A 100%);
+    background-attachment:fixed;min-height:100vh;position:relative;overflow-x:hidden;
   }
-  .card{
-    width:100%;max-width:344px;
-    background:linear-gradient(180deg,#FFFFFF 0%,#F7FCFE 100%);
-    border-radius:28px;
-    padding:26px 20px 22px;
-    text-align:center;
-    box-shadow:
-      0 2px 0 rgba(255,255,255,.9) inset,
-      0 28px 44px -20px rgba(10,60,80,.55),
-      0 10px 0 -6px rgba(255,255,255,.5);
-  }
-  .icon{
-    width:116px;height:116px;display:block;margin:0 auto;
-    border-radius:26px;
-    box-shadow:0 16px 26px -10px rgba(10,50,70,.65),0 4px 0 rgba(255,255,255,.35) inset;
-  }
-  h1{font-size:38px;line-height:1.1;margin:16px 0 6px;letter-spacing:.5px;color:#12414F;
-    text-shadow:0 3px 0 rgba(255,255,255,.95),0 8px 14px rgba(10,60,80,.18)}
-  .sub{font-size:15px;font-weight:800;color:#4A7286;margin:0 0 18px}
-  .meta{display:flex;gap:7px;justify-content:center;flex-wrap:nowrap;margin:0 0 22px}
-  .chip{
-    background:#EAF6FC;color:#12414F;font-weight:900;font-size:12.5px;white-space:nowrap;
-    padding:8px 10px;border-radius:12px;
-    box-shadow:0 3px 0 #CFE6F2,0 6px 12px -6px rgba(10,60,80,.35);
-  }
-  .dl{
-    display:flex;align-items:center;justify-content:center;gap:10px;
-    width:100%;padding:18px 20px;border:0;border-radius:22px;
-    font-family:inherit;font-size:21px;font-weight:900;color:#fff;text-decoration:none;
+  body::before{content:'';position:fixed;top:-90px;right:-40px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,246,200,.95),rgba(255,246,200,0) 65%);pointer-events:none}
+  body::after{content:'';position:fixed;left:-10%;right:-10%;bottom:-40px;height:190px;
+    border-radius:50% 50% 0 0;background:linear-gradient(#6CBE5E,#4E9B49);opacity:.55;pointer-events:none}
+  .wrap{position:relative;z-index:1;max-width:360px;margin:0 auto;padding:14px 14px 30px}
+  .card{background:#fff;border-radius:26px;overflow:hidden;
+    box-shadow:0 24px 38px -20px rgba(10,60,80,.6),0 2px 0 rgba(255,255,255,.9) inset}
+  .hero{display:block;width:100%;height:auto}
+  .body{padding:14px 16px 18px}
+  .head{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+  .head img{width:62px;height:62px;border-radius:17px;
+    box-shadow:0 10px 18px -8px rgba(10,50,70,.7),0 3px 0 rgba(255,255,255,.4) inset}
+  .head h1{font-size:29px;line-height:1;margin:0 0 4px;letter-spacing:.5px}
+  .head .sub{font-size:13.5px;font-weight:800;color:#5A7E8E}
+  .meta{display:flex;gap:6px;margin:0 0 14px}
+  .chip{background:#EAF6FC;color:#12414F;font-weight:900;font-size:12px;white-space:nowrap;
+    padding:7px 9px;border-radius:11px;box-shadow:0 3px 0 #CFE6F2}
+  .dl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:17px 18px;
+    border-radius:20px;font-size:21px;font-weight:900;color:#fff;text-decoration:none;
     background:linear-gradient(#FFB03A,#F18A22);
-    box-shadow:0 7px 0 #C4600F,0 20px 26px -12px rgba(140,70,0,.65),0 2px 0 rgba(255,255,255,.55) inset;
-    cursor:pointer;
-  }
-  .dl:active{transform:translateY(4px);box-shadow:0 3px 0 #C4600F,0 10px 16px -10px rgba(140,70,0,.6),0 2px 0 rgba(255,255,255,.5) inset}
-  .play{
-    display:block;margin-top:14px;padding:14px 18px;border-radius:18px;
-    font-size:16px;font-weight:900;color:#1B5FA8;text-decoration:none;
-    background:#fff;
-    box-shadow:0 5px 0 #CFE6F2,0 12px 20px -12px rgba(10,60,80,.5);
-  }
-  .play:active{transform:translateY(3px);box-shadow:0 2px 0 #CFE6F2}
-  .foot{margin:16px 2px 0;font-size:12px;font-weight:700;color:#6C8B9A;line-height:1.7}
+    box-shadow:0 7px 0 #C4600F,0 18px 24px -12px rgba(140,70,0,.7),0 2px 0 rgba(255,255,255,.55) inset}
+  .dl:active{transform:translateY(4px);box-shadow:0 3px 0 #C4600F,0 10px 16px -10px rgba(140,70,0,.6)}
+  .play{display:block;margin-top:11px;text-align:center;padding:12px;border-radius:16px;
+    font-size:15px;font-weight:900;color:#1B5FA8;text-decoration:none;background:#F3FAFE;
+    box-shadow:0 4px 0 #D8EBF5}
+  .play:active{transform:translateY(3px);box-shadow:0 1px 0 #D8EBF5}
+  .shelf{margin:16px 2px 0}
+  .shelf .lbl{font-size:13px;font-weight:900;color:#12506B;margin:0 4px 8px;
+    text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  .row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch}
+  .row::-webkit-scrollbar{display:none}
+  .row img{width:118px;height:236px;object-fit:cover;border-radius:14px;flex:0 0 auto;scroll-snap-align:start;
+    border:3px solid #fff;box-shadow:0 10px 18px -10px rgba(10,60,80,.65)}
+  .foot{margin:8px 4px 0;font-size:11.5px;font-weight:800;color:#2C6478;text-align:center;
+    text-shadow:0 1px 0 rgba(255,255,255,.6)}
 </style>
 </head>
 <body>
+<div class="wrap">
   <div class="card">
-    <img class="icon" src="icon.png" alt="مدفعية">
-    <h1>مدفعية</h1>
-    <p class="sub">لعبة مدفعية بين اتنين</p>
-    <div class="meta">
-      <span class="chip">الإصدار 1.2</span>
-      <span class="chip">230 كيلوبايت</span>
-      <span class="chip">أندرويد 7+</span>
+    <img class="hero" src="hero.png" alt="مدفعية">
+    <div class="body">
+      <div class="head">
+        <img src="icon.png" alt="">
+        <div>
+          <h1>مدفعية</h1>
+          <div class="sub">لعبة مدفعية بين اتنين</div>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="chip">الإصدار 1.3</span>
+        <span class="chip" id="sz">235 كيلوبايت</span>
+        <span class="chip">15 ديسمبر 2026</span>
+      </div>
+      <a class="dl" href="madf3ya.apk" download>
+        <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 18.5h15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+        تحميل
+      </a>
+      <a class="play" href="/">أو العب في المتصفح</a>
     </div>
-    <a class="dl" href="madf3ya.apk" download>
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 18.5h15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
-      حمّل التطبيق
-    </a>
-    <a class="play" href="/">العب على الموقع</a>
-    <p class="foot">التطبيق بيتسطب على الموبايل ويفتح من غير نت</p>
   </div>
+
+  <div class="shelf">
+    <div class="lbl">من جوا اللعبة</div>
+    <div class="row">
+      <img src="shots/home.png" alt="الواجهة">
+      <img src="shots/chars.png" alt="اختيار الشخصية">
+      <img src="shots/weapons.png" alt="اختيار السلاح">
+      <img src="shots/match.png" alt="الماتش">
+    </div>
+  </div>
+  <p class="foot">بيتسطب على الموبايل ويفتح من غير نت</p>
+</div>
+<script>
+  // the size chip reads the real file, so it can never drift from what is being downloaded
+  fetch('madf3ya.apk',{method:'HEAD'}).then(function(r){
+    var n=+(r.headers.get('content-length')||0);
+    if(n>0){document.getElementById('sz').textContent=Math.round(n/1024)+' كيلوبايت';}
+  }).catch(function(){});
+</script>
 </body>
 </html>
