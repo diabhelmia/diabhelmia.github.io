@@ -28,7 +28,7 @@
     phase: 'aim',                            // aim | fly | boom | over
     turn: 'p',                               // p = player, b = bot
     wind: 0,
-    weapon: 0,
+    weapon: 0, matchWeapon: 0, botWeapon: 0,
     shots: { p: 0, b: 0 },
     hp: { p: 100, b: 100 },
     aim: { ang: 45, pow: 55, drag: false, sx: 0, sy: 0 },
@@ -486,6 +486,7 @@
         const mult = zone === 'head' ? 1.5 : (zone === 'body' ? 1 : 0.7);
         const dmg = Math.round(w.dmg * (1 - d / w.rad * 0.65) * mult);
         S.hp[who] = Math.max(0, S.hp[who] - dmg);
+        if (who === 'p') sndSay(HIT_SAY);
         S.dmg.push({ x: p.x, y: p.y - 150, v: dmg, t: 0, z: zone });
         sndImpact(dmg);
         face(who, 'hurt', 1.4);
@@ -501,6 +502,27 @@
     }
   }
   function face(who, kind, secs) { S.face[who] = kind; S.faceT[who] = secs; }
+  function pickBotWeapon() {
+    const ok = []; WEAPONS.forEach(function (wp, i) { if (weaponUnlocked(i)) ok.push(i); });
+    return ok.length ? ok[Math.floor(Math.random() * ok.length)] : 0;
+  }
+
+  // ---------- speech: the fighters talk ----------
+  // The lines the user approved. One is picked at random per hit so it never sounds looped.
+  const HIT_SAY = ['hit1', 'hit2', 'hit3'];   // your fighter gets hit
+  const DEAL_SAY = ['deal1'];                 // you land a hit
+  let voiceLoaded = false;
+  function preloadVoice() {
+    if (voiceLoaded) return; voiceLoaded = true;
+    try { if (root.AudioBus) root.AudioBus.preload(); } catch (e) {}
+  }
+  function sndSay(list) {
+    try {
+      if (!root.AudioBus || !list.length) return;
+      const name = list[Math.floor(Math.random() * list.length)];
+      root.AudioBus.play(name, { bus: 'voice', gap: 1.2 });
+    } catch (e) {}
+  }
 
   // ---------- turn flow ----------
   function afterShot() {
@@ -616,8 +638,7 @@
   // the bot: solve the arc, then miss by a little so it is beatable
   function botTurn() {
     if (S.phase === 'over' || !S.open || S.online) return;
-    const w = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
-    S.weapon = WEAPONS.indexOf(w);
+    const w = WEAPONS[S.botWeapon | 0] || WEAPONS[0];
     const from = muzzle('b'), to = charPos('p');
     const err = rnd(-70, 70);
     let best = { ang: 45, pow: 60, score: 1e9 };
@@ -926,22 +947,14 @@
     c.fillStyle = 'rgba(0,0,0,.20)';
     c.beginPath(); c.ellipse(x, y + 4, 54, 15, 0, 0, Math.PI * 2); c.fill();
 
-    let headY = y - 128, headR = 58, bodyTop = y - 96, bodyBot = y - 10;
-
-    if (CH.body === 'tall') { headY = y - 208; headR = 52; bodyTop = y - 168; bodyBot = y - 8; }
-    if (CH.body === 'fat')  { headY = y - 132; headR = 60; bodyTop = y - 104; bodyBot = y - 6; }
-    if (CH.body === 'curly'){ headY = y - 136; headR = 56; bodyTop = y - 100; bodyBot = y - 8; }
-    if (CH.body === 'braid'){ headY = y - 140; headR = 56; bodyTop = y - 104; bodyBot = y - 8; }
+    // every fighter is exactly the same size: same head, same body width and height, so no
+    // character is a bigger target than another. Only face, hair and clothes differ.
+    const headY = y - 136, headR = 56, bodyTop = y - 100, bodyBot = y - 8;
 
     // legs and shoes
     c.strokeStyle = '#22303A'; c.lineWidth = LW + 6;
-    if (CH.body === 'tall') {
-      c.beginPath(); c.moveTo(x - 12, bodyBot); c.lineTo(x - 16, y - 14); c.stroke();
-      c.beginPath(); c.moveTo(x + 12, bodyBot); c.lineTo(x + 16, y - 14); c.stroke();
-    } else {
-      c.beginPath(); c.moveTo(x - 18, bodyBot); c.lineTo(x - 22, y - 14); c.stroke();
-      c.beginPath(); c.moveTo(x + 18, bodyBot); c.lineTo(x + 22, y - 14); c.stroke();
-    }
+    c.beginPath(); c.moveTo(x - 18, bodyBot); c.lineTo(x - 22, y - 14); c.stroke();
+    c.beginPath(); c.moveTo(x + 18, bodyBot); c.lineTo(x + 22, y - 14); c.stroke();
     c.fillStyle = '#2B3A46'; c.strokeStyle = '#1B2A33'; c.lineWidth = 4;
     [[-22, 1], [22, 1]].forEach(function (f) {
       const sx2 = x + (f[0] < 0 ? -24 : 20);
@@ -951,23 +964,14 @@
     // body
     c.fillStyle = col; c.strokeStyle = '#1B2A33'; c.lineWidth = LW;
     c.beginPath();
-    if (CH.body === 'fat') {
-      c.ellipse(x, (bodyTop + bodyBot) / 2 + 4, 68, 58, 0, 0, Math.PI * 2);
-    } else if (CH.body === 'tall') {
-      c.roundRect(x - 30, bodyTop, 60, bodyBot - bodyTop, 22);
-    } else if (CH.body === 'curly') {
-      c.ellipse(x, (bodyTop + bodyBot) / 2, 48, 52, 0, 0, Math.PI * 2);
-    } else {
-      c.ellipse(x, (bodyTop + bodyBot) / 2, 52, 54, 0, 0, Math.PI * 2);
-    }
+    c.ellipse(x, (bodyTop + bodyBot) / 2, 52, 54, 0, 0, Math.PI * 2);
     c.fill(); c.stroke();
 
     // clothes: a vest panel with buttons, a belt, and a collar
     const midY = (bodyTop + bodyBot) / 2;
     c.fillStyle = 'rgba(255,255,255,.30)';
     c.beginPath();
-    if (CH.body === 'fat') c.ellipse(x - 8, midY - 8, 34, 38, -0.2, 0, Math.PI * 2);
-    else c.roundRect(x - 18, bodyTop + 12, 36, (bodyBot - bodyTop) * 0.55, 14);
+    c.roundRect(x - 18, bodyTop + 12, 36, (bodyBot - bodyTop) * 0.55, 14);
     c.fill();
     c.strokeStyle = '#1B2A33'; c.lineWidth = 3;
     c.beginPath(); c.moveTo(x - 24, midY + 14); c.lineTo(x + 24, midY + 14); c.stroke();
@@ -979,7 +983,7 @@
 
     // arms
     const armY = bodyTop + (bodyBot - bodyTop) * 0.35;
-    const mx = x + dir * (CH.body === 'tall' ? 40 : 50);
+    const mx = x + dir * 50;
     c.strokeStyle = colD; c.lineWidth = 18; c.lineCap = 'round';
     c.beginPath(); c.moveTo(x + dir * 22, armY); c.lineTo(mx, armY + 20); c.stroke();
     // glove
@@ -994,8 +998,7 @@
 
     // the cannon, with a stock, two bands and a muzzle ring
     if (withCannon) {
-      const big = CH.body === 'fat';
-      const bl = big ? 104 : 76, br = big ? 17 : 13;
+      const bl = 88, br = 15;
       c.save();
       c.translate(mx + dir * 6, armY + 22);
       c.rotate(dir > 0 ? -aimAng * Math.PI / 180 : aimAng * Math.PI / 180);
@@ -1142,7 +1145,10 @@
     const box = document.getElementById('war-pick');
     if (!box) return;
     box.classList.add('on');
+    const hh = document.getElementById('war-pick-h');
+    if (hh) hh.textContent = 'اختار شخصيتك';
     const grid = document.getElementById('war-pick-grid');
+    grid.classList.remove('weps');
     grid.textContent = '';
     CHARS.forEach(function (CH) {
       const card = document.createElement('button');
@@ -1169,9 +1175,39 @@
     S.myChar = id;
     const others = CHARS.filter(function (c) { return c.id !== id; });
     S.peerChar = others[Math.floor(Math.random() * others.length)].id;
+    pickWeaponScreen();
+  }
+
+  // step two: one weapon for the whole match, no switching once it starts
+  function pickWeaponScreen() {
     const box = document.getElementById('war-pick');
-    if (box) box.classList.remove('on');
-    reset();
+    if (!box) return;
+    const h = document.getElementById('war-pick-h');
+    if (h) h.textContent = 'اختار سلاحك للماتش';
+    const grid = document.getElementById('war-pick-grid');
+    if (!grid) return;
+    grid.textContent = '';
+    grid.classList.add('weps');
+    WEAPONS.forEach(function (wp, i) {
+      const card = document.createElement('button');
+      card.className = 'pickcard';
+      const ic = document.createElement('div');
+      ic.className = 'wicbig';
+      ic.innerHTML = WICON[wp.id] || '';
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = wp.name;
+      const tag = document.createElement('div'); tag.className = 'tag';
+      tag.textContent = 'ضرر ' + wp.dmg;
+      card.appendChild(ic); card.appendChild(nm); card.appendChild(tag);
+      if (!weaponUnlocked(i)) card.classList.add('locked');
+      card.addEventListener('click', function () {
+        if (!weaponUnlocked(i)) { toast('السلاح ده يفتح في لفل ' + WEAPON_META[i].lvl); return; }
+        S.matchWeapon = i;
+        box.classList.remove('on');
+        reset();
+      });
+      grid.appendChild(card);
+    });
+    box.classList.add('on');
   }
 
   function drawAim(c) {
@@ -1343,6 +1379,7 @@
     set('war-wind', (S.wind > 0 ? '→ ' : (S.wind < 0 ? '← ' : '') ) + Math.abs(S.wind));
     set('war-turn', S.turn === 'p' ? 'دورك' : 'دور الخصم');
     hudT();
+    set('war-wep-chip', (WEAPONS[S.weapon] || WEAPONS[0]).name);
     set('war-ang', Math.round(S.aim.ang) + '°');
     set('war-pow', Math.round(S.aim.pow) + '%');
     const bn = document.getElementById('war-banner');
@@ -1438,10 +1475,10 @@
       adoptState(o);
     } else if (o.t === 'shot') {
       // the other phone fired: play the same shot from their muzzle
-      S.weapon = o.w | 0;
+      const wi = o.w | 0;                           // their weapon, only for their shell
       if (o.x) S.pos.b = o.x;                       // the other phone's new spot
-      S.shell = launch('b', o.ang, o.pow, WEAPONS[S.weapon]);
-      sndLaunch(S.weapon);
+      S.shell = launch('b', o.ang, o.pow, WEAPONS[wi]);
+      sndLaunch(wi);
       S.phase = 'fly';
       S.shots[S.role === 'host' ? 'b' : 'p']++;
       hud();
@@ -1453,7 +1490,8 @@
     S.hp.p = 100; S.hp.b = 100; S.shots.p = 0; S.shots.b = 0;
     S.shell = null; S.parts = []; S.dmg = []; S.phase = 'aim';
     S.turn = S.role === 'host' ? 'p' : 'b';       // the host shoots first
-    S.wind = Math.round(rnd(-40, 40)); S.turnT = 20; S.weapon = 0;
+    S.wind = Math.round(rnd(-40, 40)); S.turnT = 20; S.weapon = S.matchWeapon | 0;
+    S.botWeapon = pickBotWeapon();
     hud();
   }
   function stateMsg() {
@@ -1475,7 +1513,7 @@
     S.moveLeft = S.moveMax;
     const myTurn = (S.role === 'host') ? (o.turn === 'h') : (o.turn === 'g');
     S.turn = myTurn ? 'p' : 'b';
-    S.wind = o.wind; S.weapon = o.w | 0; S.turnT = 20;
+    S.wind = o.wind; S.weapon = S.matchWeapon | 0; S.turnT = 20;
     if (S.phase !== 'fly') { S.phase = 'aim'; }
     hud();
     if (!myTurn && S.role === 'host') { /* waiting on the guest */ }
@@ -1636,9 +1674,11 @@
   }
 
   function reset() {
+    preloadVoice();
     S.phase = 'aim'; S.turn = 'p'; S.hp.p = 100; S.hp.b = 100;
     S.shots.p = 0; S.shots.b = 0; S.shell = null; S.parts = []; S.dmg = [];
-    S.wind = Math.round(rnd(-40, 40)); S.weapon = 0; S.aim.ang = 45; S.aim.pow = 55; S.turnT = 20;
+    S.wind = Math.round(rnd(-40, 40)); S.weapon = S.matchWeapon | 0; S.aim.ang = 45; S.aim.pow = 55; S.turnT = 20;
+    S.botWeapon = pickBotWeapon();
     S.pos = { p: START_X.p, b: START_X.b }; S.moveLeft = S.moveMax;
     if (!S.online || S.role === 'host') {
       S.terrain = makeTerrain(Math.floor(Math.random() * MAPS.length), (Math.random() * 1e9) | 0);
