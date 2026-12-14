@@ -38,7 +38,7 @@ h1{margin:6px 0 14px;font-family:'PuckDisplay','Noto Kufi Arabic',sans-serif;fon
   <h1>هوكي هوا</h1>
 
   <a class="dl" href="/puck.apk">نزّل التطبيق</a>
-  <div class="meta">أندرويد · نسخة 1.6.13 · 418 كيلوبايت · ملف موقّع</div>
+  <div class="meta">أندرويد · نسخة 1.6.14 · 422 كيلوبايت · ملف موقّع</div>
 
   <p class="sub">لعبة هوكي بين تليفونين. واحد يعمل غرفة، والتاني يدخل بالكود.</p>
 
@@ -73,6 +73,46 @@ h1{margin:6px 0 14px;font-family:'PuckDisplay','Noto Kufi Arabic',sans-serif;fon
   document.getElementById('inv-code').textContent = code;
   document.getElementById('inv-open').href = 'https://diabhelmia.github.io/room/' + code;
   document.getElementById('invite').hidden = false;
+})();
+</script>
+
+<script>
+/* Always show the version the site is actually serving.
+   GitHub Pages pins every file to a 10 minute cache (cache-control: max-age=600),
+   so a freshly deployed page or apk can look old for a few minutes. This asks the
+   repo itself for version.json (bypassing both the browser cache and the CDN copy)
+   and fixes the version text and the download link to the exact build. */
+(function(){
+  var BAKED = '1.6.14';
+  var meta = document.querySelector('.meta');
+  var dl = document.querySelector('a.dl');
+  function cmp(a,b){var x=a.split('.').map(Number),y=b.split('.').map(Number);
+    for(var i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;}
+  function apply(o){
+    if(!o||!o.v||cmp(o.v,BAKED)<=0)return;
+    if(meta&&o.size)meta.textContent='أندرويد · نسخة '+o.v+' · '+o.size+' · ملف موقّع';
+    if(dl&&o.file)dl.setAttribute('href','/'+o.file);
+  }
+  function api(){
+    return fetch('https://api.github.com/repos/diabhelmia/diabhelmia.github.io/contents/version.json?ref=main&t='+Date.now(),
+      {cache:'no-store'})
+      .then(function(r){return r.json();})
+      .then(function(j){return JSON.parse(atob(j.content.replace(/\s/g,'')));})
+      .catch(function(){return null;});
+  }
+  function raw(){
+    return fetch('/version.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.json();}).catch(function(){return null;});
+  }
+  function check(){
+    api().then(function(a){
+      if(a){apply(a);return;}
+      raw().then(apply);
+    });
+  }
+  check();
+  window.addEventListener('pageshow',function(e){ if(e.persisted) location.reload(); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
 })();
 </script>
 </body>
