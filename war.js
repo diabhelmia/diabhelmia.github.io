@@ -37,7 +37,7 @@
     flash: 0, shake: 0, banner: '', bannerT: 0,
     face: { p: 'idle', b: 'idle' }, faceT: { p: 0, b: 0 },
     knock: { p: 0, b: 0 }, scorch: [], rings: [], smoke: [],
-    myChar: 'fox', peerChar: 'wolf', turnT: 20,
+    myChar: 'fat', peerChar: 'curly', turnT: 20,
     pos: { p: 110, b: 1010 }, moveLeft: 120, moveMax: 120,
     terrain: null,
     dmg: [],
@@ -486,7 +486,7 @@
         const mult = zone === 'head' ? 1.5 : (zone === 'body' ? 1 : 0.7);
         const dmg = Math.round(w.dmg * (1 - d / w.rad * 0.65) * mult);
         S.hp[who] = Math.max(0, S.hp[who] - dmg);
-        if (who === 'p') sndSay(HIT_SAY);
+        if (who === 'p') sndSay(HIT_SAY); else sndSay(DEAL_SAY);
         S.dmg.push({ x: p.x, y: p.y - 150, v: dmg, t: 0, z: zone });
         sndImpact(dmg);
         face(who, 'hurt', 1.4);
@@ -510,7 +510,7 @@
   // ---------- speech: the fighters talk ----------
   // The lines the user approved. One is picked at random per hit so it never sounds looped.
   const HIT_SAY = ['hit1', 'hit2', 'hit3'];   // your fighter gets hit
-  const DEAL_SAY = ['deal1'];                 // you land a hit
+  const DEAL_SAY = ['deal1', 'deal2'];        // you land a hit
   let voiceLoaded = false;
   function preloadVoice() {
     if (voiceLoaded) return; voiceLoaded = true;
@@ -1103,10 +1103,67 @@
     c.restore();
   }
 
+  // the scene on the home screen: the two fighters, drawn with the same art as the cards,
+  // big, facing each other on a hill with a shell arcing between them
+  function drawHero() {
+    const cv = document.getElementById('hero-cv');
+    if (!cv) return;
+    const cw = 390, ch = 236;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+    const c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, cw, ch);
+
+    // the hill they stand on, lit from the sun side
+    const g = c.createLinearGradient(0, 150, 0, ch);
+    g.addColorStop(0, '#6BC163'); g.addColorStop(.5, '#479A4C'); g.addColorStop(1, '#2C6E3C');
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(0, ch);
+    c.bezierCurveTo(70, 168, 150, 150, 200, 172);
+    c.bezierCurveTo(258, 196, 322, 168, cw, 150);
+    c.lineTo(cw, ch); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.16)';
+    c.beginPath(); c.moveTo(0, 160);
+    c.bezierCurveTo(70, 168, 150, 150, 200, 172);
+    c.bezierCurveTo(258, 196, 322, 168, cw, 150);
+    c.lineTo(cw, 162); c.bezierCurveTo(322, 180, 258, 208, 200, 184);
+    c.bezierCurveTo(150, 162, 70, 180, 0, 172); c.closePath(); c.fill();
+
+    // the shell's arc, drawn under the fighters so it reads as going between them
+    const ax = 150, ay = 152, bx = 246, by = 148, apex = 62;
+    c.save();
+    c.lineCap = 'round';
+    c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 7;
+    c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo((ax + bx) / 2, apex, bx, by); c.stroke();
+    c.strokeStyle = '#F5B301'; c.lineWidth = 4; c.setLineDash([8, 9]);
+    c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo((ax + bx) / 2, apex, bx, by); c.stroke();
+    c.restore();
+    const sx = (ax + bx) / 2, sy = (ay + 2 * apex + by) / 4;
+    c.fillStyle = '#F2D06B'; c.strokeStyle = '#8A6B12'; c.lineWidth = 2.6;
+    c.beginPath(); c.arc(sx, sy, 10, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(255,240,180,.9)'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(sx - 16, sy + 10); c.lineTo(sx - 6, sy + 4); c.stroke();
+
+    // the two of them, same size, each holding a cannon aimed at the other
+    const k = 0.60;
+    c.save(); c.translate(58, 216); c.scale(k, k);
+    drawFighter(c, charById(S.myChar), 0, 0, 1, 'idle', 0.4, 30, true);
+    c.restore();
+    c.save(); c.translate(332, 210); c.scale(k, k);
+    drawFighter(c, charById(S.peerChar), 0, 0, -1, 'idle', 1.9, 30, true);
+    c.restore();
+  }
+
   function showHome() {
     const home = document.getElementById('war-home');
     if (!home) return;
     home.classList.add('on');
+    if (S.peerChar === S.myChar) {
+      const others = CHARS.filter(function (c) { return c.id !== S.myChar; });
+      S.peerChar = others[0].id;
+    }
+    drawHero();
     const row = document.getElementById('war-home-chars');
     if (row && !row.childElementCount) {
       CHARS.forEach(function (CH) {
@@ -1134,6 +1191,7 @@
     refreshChip();
   }
   function markHomeChars() {
+    drawHero();
     document.querySelectorAll('#war-home-chars .hchar').forEach(function (el) {
       const id = el.getAttribute('data-char');
       el.classList.toggle('sel', id === S.myChar);
@@ -1537,6 +1595,7 @@
       if (d < w.rad) {
         const dmg = Math.round(w.dmg * (1 - d / w.rad * 0.65));
         S.hp[who] = Math.max(0, S.hp[who] - dmg);
+        if (who === 'p') sndSay(HIT_SAY); else sndSay(DEAL_SAY);
       }
     });
   }
