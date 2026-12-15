@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.6';
+  const VERSION = '1.7';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -142,7 +142,7 @@
   }
   function lvlNow() { return levelInfoW().lv; }
   function coinsNow() { return loadStore().coins || 0; }
-  function weaponUnlocked(i) { const m = WEAPON_META[i]; if (!m) return false; const w = st().war; return w.owned.indexOf(m.id) >= 0 || lvlNow() >= m.lvl; }
+  function weaponUnlocked(i) { const m = WEAPON_META[i]; if (!m) return false; if (isOwner()) return true; const w = st().war; return w.owned.indexOf(m.id) >= 0 || lvlNow() >= m.lvl; }
   function charUnlocked(id) { return !!charById(id); }
 
   // ---------- shop, profile, level chip, emotes ----------
@@ -204,6 +204,8 @@
     if (vv) vv.textContent = 'v' + VERSION;
     const hc = document.getElementById('war-home-coins');
     if (hc) hc.textContent = isOwner() ? '∞' : (st().coins || 0);
+    const hg = document.getElementById('war-home-gems');
+    if (hg) hg.textContent = (st().gems || 0);
     const hl = document.getElementById('war-home-lv');
     if (hl) hl.textContent = lv;
     const al = document.getElementById('war-ava-lv');
@@ -228,8 +230,8 @@
     if (tab === 'w') {
       WEAPONS.forEach(function (wp, i) {
         const meta = WEAPON_META[i];
-        const own = w.owned.indexOf(meta.id) >= 0;
-        const can = lv >= meta.lvl;
+        const own = isOwner() || w.owned.indexOf(meta.id) >= 0;
+        const can = isOwner() || lv >= meta.lvl;
         html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
           (own ? '<div class="ok">✓</div>' : '') +
           '<div class="ic">' + (WICON[wp.id] || ICONS.fire) + '</div>' +
@@ -242,8 +244,8 @@
     } else {
       CHARS.forEach(function (CH) {
         const meta = CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || { lvl: 1, price: 0 };
-        const own = w.chars.indexOf(CH.id) >= 0;
-        const can = lv >= meta.lvl;
+        const own = isOwner() || w.chars.indexOf(CH.id) >= 0;
+        const can = isOwner() || lv >= meta.lvl;
         const isMine = s.war && s.war.char === CH.id;
         html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
           (own ? '<div class="ok">✓</div>' : '') +
@@ -340,17 +342,20 @@
     saveStore(s);
     bumpMission('played', 1);
     if (win) bumpMission('wins', 1);
+    if (S.online) bumpMission('online', 1);
     return { coins: coins, xp: xp };
   }
   // ---------- missions: three simple goals, progress kept in the same local store ----------
   const MISSIONS = [
-    { id: 'wins3',   key: 'wins',   goal: 3, coins: 150, nm: 'اكسب ٣ ماتشات' },
-    { id: 'heads5',  key: 'heads',  goal: 5, coins: 120, nm: 'اضرب ٥ رؤوس' },
-    { id: 'played5', key: 'played', goal: 5, coins: 100, nm: 'العب ٥ ماتشات' }
+    { id: 'wins3',   key: 'wins',   goal: 3,  gems: 1, nm: 'اكسب ٣ ماتشات' },
+    { id: 'heads5',  key: 'heads',  goal: 5,  gems: 1, nm: 'اضرب ٥ رؤوس' },
+    { id: 'played5', key: 'played', goal: 5,  gems: 1, nm: 'العب ٥ ماتشات' },
+    { id: 'shots20', key: 'shots',  goal: 20, gems: 1, nm: 'اضرب ٢٠ قذيفة' },
+    { id: 'online1', key: 'online', goal: 1,  gems: 1, nm: 'العب ماتش أونلاين' }
   ];
   function missionState() {
     const s = st();
-    if (!s.missions) s.missions = { wins: 0, heads: 0, played: 0, claimed: {} };
+    if (!s.missions) s.missions = { wins: 0, heads: 0, played: 0, shots: 0, online: 0, claimed: {} };
     const m = s.missions;
     if (!m.claimed) m.claimed = {};
     return { s: s, m: m };
@@ -367,10 +372,10 @@
     let paid = 0;
     MISSIONS.forEach(function (M) {
       if (!q.m.claimed[M.id] && (q.m[M.key] || 0) >= M.goal) {
-        q.m.claimed[M.id] = 1; q.s.coins = (q.s.coins || 0) + M.coins; paid += M.coins;
+        q.m.claimed[M.id] = 1; q.s.gems = (q.s.gems || 0) + M.gems; paid += M.gems;
       }
     });
-    if (paid) { saveStore(q.s); refreshChip(); toast('مهمة خلصت: +' + paid + ' كوين'); }
+    if (paid) { saveStore(q.s); refreshChip(); toast('مهمة خلصت: +' + paid + ' ماسة'); }
     return paid;
   }
   function renderMissions() {
@@ -384,7 +389,7 @@
       const pct = Math.round(n / M.goal * 100);
       html += '<div class="mrow' + (done ? ' done' : '') + '">' +
         '<div class="mtop"><span class="mnm">' + M.nm + '</span>' +
-        '<span class="mcoin">+' + M.coins + '</span></div>' +
+        '<span class="mcoin">+' + M.gems + ' ماسة</span></div>' +
         '<div class="mbar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="mfoot"><span>' + n + ' / ' + M.goal + '</span>' +
         (done ? '<span class="mdone">خلصت ✓</span>' : '') + '</div></div>';
@@ -635,7 +640,7 @@
   function activateOwner() {
     const s = st();
     s.owner = true;
-    s.coins = 999999;
+    s.coins = 9999999;
     s.xp = 500000;
     s.war = s.war || {};
     s.war.owned = WEAPON_META.map(function (m) { return m.id; });
@@ -750,6 +755,7 @@
     if (!weaponUnlocked(S.weapon)) { toast('السلاح ده مقفول'); return; }
     const w = WEAPONS[S.weapon];
     S.shots.p++;
+    bumpMission('shots', 1);
     S.shell = launch('p', S.aim.ang, S.aim.pow, w);
     S.phase = 'fly';
     if (S.online) netSend({ t: 'shot', ang: Math.round(S.aim.ang * 10) / 10, pow: Math.round(S.aim.pow), w: S.weapon, x: Math.round(S.pos.p) });
@@ -1320,7 +1326,7 @@
         card.appendChild(cvs); card.appendChild(nm);
         card.setAttribute('data-char', CH.id);
         card.addEventListener('click', function () {
-          if (!charUnlocked(CH.id)) { toast('الشخصية دي تفتح في لفل ' + (CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || {}).lvl); return; }
+          if (!charUnlocked(CH.id) && !isOwner()) { toast('الشخصية دي تفتح في لفل ' + (CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || {}).lvl); return; }
           S.myChar = CH.id;
           const others = CHARS.filter(function (c) { return c.id !== CH.id; });
           S.peerChar = others[Math.floor(Math.random() * others.length)].id;
@@ -1367,7 +1373,7 @@
       card.appendChild(cvs); card.appendChild(nm); card.appendChild(tag);
       if (!charUnlocked(CH.id)) card.classList.add('locked');
       card.addEventListener('click', function () {
-        if (!charUnlocked(CH.id)) { toast('الشخصية دي تفتح في لفل ' + (CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || {}).lvl); return; }
+        if (!charUnlocked(CH.id) && !isOwner()) { toast('الشخصية دي تفتح في لفل ' + (CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || {}).lvl); return; }
         chooseChar(CH.id);
       });
       grid.appendChild(card);
@@ -1402,7 +1408,7 @@
       const tag = document.createElement('div'); tag.className = 'tag';
       tag.textContent = 'ضرر ' + wp.dmg;
       card.appendChild(ic); card.appendChild(nm); card.appendChild(tag);
-      if (!weaponUnlocked(i)) card.classList.add('locked');
+      if (!weaponUnlocked(i)) { card.classList.add('locked'); tag.textContent = 'لفل ' + WEAPON_META[i].lvl; }
       card.addEventListener('click', function () {
         if (!weaponUnlocked(i)) { toast('السلاح ده يفتح في لفل ' + WEAPON_META[i].lvl); return; }
         S.matchWeapon = i;
