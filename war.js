@@ -142,7 +142,10 @@
   }
   function lvlNow() { return levelInfoW().lv; }
   function coinsNow() { return loadStore().coins || 0; }
-  function weaponUnlocked(i) { const m = WEAPON_META[i]; if (!m) return false; if (isOwner()) return true; const w = st().war; return w.owned.indexOf(m.id) >= 0 || lvlNow() >= m.lvl; }
+  // one gate for every level requirement in the game: the owner skips it, always, including
+  // for anything added later
+  function unlockedAt(lvl) { return isOwner() || lvlNow() >= (lvl || 1); }
+  function weaponUnlocked(i) { const m = WEAPON_META[i]; if (!m) return false; if (isOwner()) return true; const w = st().war; return w.owned.indexOf(m.id) >= 0 || unlockedAt(m.lvl); }
   function charUnlocked(id) { return !!charById(id); }
 
   // ---------- shop, profile, level chip, emotes ----------
@@ -231,7 +234,7 @@
       WEAPONS.forEach(function (wp, i) {
         const meta = WEAPON_META[i];
         const own = isOwner() || w.owned.indexOf(meta.id) >= 0;
-        const can = isOwner() || lv >= meta.lvl;
+        const can = unlockedAt(meta.lvl);
         html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
           (own ? '<div class="ok">✓</div>' : '') +
           '<div class="ic">' + (WICON[wp.id] || ICONS.fire) + '</div>' +
@@ -245,7 +248,7 @@
       CHARS.forEach(function (CH) {
         const meta = CHAR_META.filter(function (m) { return m.id === CH.id; })[0] || { lvl: 1, price: 0 };
         const own = isOwner() || w.chars.indexOf(CH.id) >= 0;
-        const can = isOwner() || lv >= meta.lvl;
+        const can = unlockedAt(meta.lvl);
         const isMine = s.war && s.war.char === CH.id;
         html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
           (own ? '<div class="ok">✓</div>' : '') +
@@ -636,11 +639,21 @@
     for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return h >>> 0;
   }
-  function isOwner() { const s = st(); return !!(s && s.owner); }
+  // ownership is kept in two places: the game store and its own key, so neither a store reset
+  // nor a version change can ever make the owner type the code again
+  const OWNER_KEY = 'madf3ya.owner';
+  function isOwner() {
+    try { if (localStorage.getItem(OWNER_KEY) === '1') return true; } catch (e) {}
+    const s = st();
+    if (s && s.owner) { try { localStorage.setItem(OWNER_KEY, '1'); } catch (e) {} return true; }
+    return false;
+  }
   function activateOwner() {
     const s = st();
     s.owner = true;
+    try { localStorage.setItem(OWNER_KEY, '1'); } catch (e) {}
     s.coins = 9999999;
+    s.gems = 99999;
     s.xp = 500000;
     s.war = s.war || {};
     s.war.owned = WEAPON_META.map(function (m) { return m.id; });
