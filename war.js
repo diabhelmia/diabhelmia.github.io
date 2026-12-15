@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.4';
+  const VERSION = '1.5';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -100,8 +100,9 @@
     return { x: x, y: groundY(x) };
   }
 
-  // ---------- economy: one wallet with the hockey game ----------
-  const STORE_KEY = 'puck.v1';
+  // ---------- economy: coins and xp for this game ----------
+  const STORE_KEY = 'madf3ya.v1';
+  const STORE_OLD = 'puck.v1';
   const WEAPON_META = [
     { id: 'shell',  lvl: 1, price: 0   },
     { id: 'bomb',   lvl: 3, price: 350 },
@@ -114,7 +115,13 @@
     { id: 'curly', lvl: 1, price: 0 },
     { id: 'braid', lvl: 1, price: 0 }
   ];
-  function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { return {}; } }
+  function loadStore() {
+    try {
+      let raw = localStorage.getItem(STORE_KEY);
+      if (!raw) { raw = localStorage.getItem(STORE_OLD); if (raw) localStorage.setItem(STORE_KEY, raw); }
+      return JSON.parse(raw || '{}');
+    } catch (e) { return {}; }
+  }
   function saveStore(o) { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {} }
   function st() {
     const s = loadStore();
@@ -127,7 +134,7 @@
     w.xp = w.xp || 0;
     return s;
   }
-  // the same xp curve the hockey app used, kept here so this game stands on its own
+  // the xp curve this game levels up on
   function levelInfoW() {
     let xp = loadStore().xp || 0, lv = 1, need = 120;
     while (xp >= need && lv < 40) { xp -= need; lv++; need = Math.round(need * 1.4); }
@@ -348,7 +355,7 @@
     if (S.net && S.net.publish) { try { S.net.publish(S.topic, { t: 'em', k: k }); } catch (e) {} }
   }
 
-  // ---------- sound: the same AudioContext the hockey game already unlocked ----------
+  // ---------- sound ----------
   let NOISE = null, chargeOsc = null, chargeGain = null;
   function ac() { try { return (root.AudioBus && root.AudioBus.ctx()) || null; } catch (e) { return null; } }
   function out(a) { try { return (root.AudioBus && root.AudioBus.dest('sfx')) || a.destination; } catch (e) { return a.destination; } }
@@ -1544,15 +1551,15 @@
   // Only the shot travels: angle, power and weapon. Both phones run the same simulation, so a
   // slow link changes when the shell starts moving, never where it lands. The host decides
   // the damage and whose turn is next, and every device adopts the host's numbers.
-  const PREFIX = 'instinctpuck/war/';
+  const PREFIX = 'madf3ya/war/';
   function netOpen(room, role, attempt) {
-    if (!root.PuckNet) { toast('الشبكة مش جاهزة'); return; }
+    if (!root.Madf3yaNet) { toast('الشبكة مش جاهزة'); return; }
     attempt = attempt || 0;
     S.room = room; S.role = role;
     S.topic = PREFIX + room + (role === 'host' ? '/g' : '/s');
     const brokerIdx = attempt % 3;             // walk the brokers until the other phone answers
     const seenAtStart = root.__warMsgs || 0;
-    root.PuckNet.connectAny('war' + Math.random().toString(36).slice(2, 9), {
+    root.Madf3yaNet.connectAny('war' + Math.random().toString(36).slice(2, 9), {
       onMessage: function (topic, obj) {
         root.__warMsgs = (root.__warMsgs || 0) + 1;
         root.__warLast = obj && obj.t;
