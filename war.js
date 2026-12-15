@@ -154,11 +154,10 @@
       '</svg>',
     bomb:
       '<svg viewBox="0 0 40 40" width="34" height="34">' +
-      '<defs><radialGradient id="wgB" cx=".35" cy=".3" r=".8">' +
-      '<stop offset="0" stop-color="#5A6570"/><stop offset=".55" stop-color="#232A31"/><stop offset="1" stop-color="#0E1317"/>' +
-      '</radialGradient></defs>' +
       '<ellipse cx="19" cy="35" rx="12" ry="3.2" fill="rgba(0,0,0,.3)"/>' +
-      '<circle cx="18" cy="24" r="12" fill="url(#wgB)" stroke="#0B0F12" stroke-width="1.6"/>' +
+      '<circle cx="18" cy="24" r="12" fill="#39434C" stroke="#0B0F12" stroke-width="1.6"/>' +
+      '<path d="M18 12a12 12 0 0 0-11 7.5a12 12 0 0 1 18-3.5a12 12 0 0 1 5 8a12 12 0 0 0-12-12z" fill="#6B7883"/>' +
+      '<circle cx="13.4" cy="18.6" r="3.2" fill="#9AA7B2" opacity=".8"/>' +
       '<path d="M13 17.5c1.6-2.6 4.2-4.2 7.2-4.6" stroke="#AEBAC4" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>' +
       '<rect x="14.5" y="19" width="7" height="9" rx="1.6" fill="#F5F7F9" opacity=".92"/>' +
       '<path d="M16.2 21.4v4.4M19.8 21.4v4.4" stroke="#20262B" stroke-width="1.4"/>' +
