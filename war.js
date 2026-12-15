@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.7';
+  const VERSION = '1.8';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
