@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.10';
+  const VERSION = '1.11';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -1577,11 +1577,11 @@
     });
 
     if (S.phase === 'aim') {
-      S.turnT -= dt;
-      if (S.turnT <= 0) {
-        if (S.turn === 'p') { banner('خلص الوقت'); S.phase = 'boom'; setTimeout(function () { if (S.open) afterShot(); }, 600); }
-        else S.turnT = 20;                   // the bot is not on a clock
-      }
+      // only the player is on a clock: the bot's turn has no timer and never restarts one
+      if (S.turn === 'p') {
+        S.turnT -= dt;
+        if (S.turnT <= 0) { banner('خلص الوقت'); S.phase = 'boom'; setTimeout(function () { if (S.open) afterShot(); }, 600); }
+      } else S.turnT = 0;
       hudT();
     }
     if (S.phase === 'fly' && S.shell) {
@@ -1629,7 +1629,7 @@
   // ---------- hud ----------
   function hudT() {
     const el = document.getElementById('war-clock');
-    if (el) el.textContent = Math.max(0, Math.ceil(S.turnT));
+    if (el) el.textContent = S.turn === 'p' ? Math.max(0, Math.ceil(S.turnT)) : '—';
     const t = document.getElementById('war-turn');
     if (t) t.textContent = S.turn === 'p' ? 'دورك' : 'دور الخصم';
   }
