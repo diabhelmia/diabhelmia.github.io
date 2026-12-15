@@ -615,29 +615,62 @@
     toast('كود غلط');
     return false;
   }
+  function copyText(t) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(function () { toast('اتنسخ، ابعته لصاحبك'); },
+          function () { legacyCopy(t); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(t);
+  }
+  function legacyCopy(t) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? 'اتنسخ، ابعته لصاحبك' : t);
+    } catch (e) { toast(t); }
+  }
+  // Sharing has to work inside the Android app, where the web share sheet does not exist.
+  // 1) the app's own chooser (WhatsApp and everything else) 2) wa.me 3) copy the whole message.
   function doShare(text, url, title) {
-    // the phone's own share sheet, with the code in the message and the link as a link
+    const full = text + (url ? '\n' + url : '');
+    try {
+      if (root.Android && typeof root.Android.share === 'function') {
+        root.Android.share(full);
+        copyText(full);
+        return;
+      }
+    } catch (e) {}
     try {
       if (navigator.share) {
         const data = { title: title || 'مدفعية', text: text };
         if (url) data.url = url;
         if (!navigator.canShare || navigator.canShare(data)) {
-          navigator.share(data).catch(function () {});
+          navigator.share(data).catch(function () { copyText(full); });
           return;
         }
       }
     } catch (e) {}
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast('اتنسخ، ابعته لصاحبك'); },
-        function () { toast(text); });
-      return;
-    }
-    toast(text);
+    try {
+      const wa = 'https://wa.me/?text=' + encodeURIComponent(full);
+      const win = root.open(wa, '_blank');
+      if (win) { copyText(full); return; }
+    } catch (e) {}
+    copyText(full);
+  }
+  function roomMsg(code) {
+    return 'العب معايا مدفعية\nكود الغرفة: ' + code + '\nافتح اللينك ده وهتدخل الغرفة على طول:\n' +
+      GAME_URL + '?room=' + code;
   }
   function shareRoom() {
     const code = S.room || '';
     if (!code) { toast('اعمل غرفة الأول'); return; }
-    doShare('العب معايا مدفعية — كود الغرفة ' + code, GAME_URL + '?room=' + code, 'مدفعية — غرفة ' + code);
+    doShare(roomMsg(code), '', 'مدفعية — غرفة ' + code);
   }
   function shareGame() {
     doShare('العب مدفعية معايا', GAME_URL, 'مدفعية');
@@ -1836,6 +1869,39 @@
     } catch (e) { return false; }
   }
 
+  function hidePick() {
+    const pk = document.getElementById('war-pick');
+    if (pk) pk.classList.remove('on');
+    const scr = document.getElementById('s-war');
+    if (scr) scr.classList.remove('picking');
+  }
+
+  // a link opened on a phone that has no app: https://diabhelmia.github.io/?room=123456
+  // opens the game straight into that room
+  function bootFromLink() {
+    if (!/[?&]room=\d{6}/.test(String(location.search || ''))) return false;
+    try { open(); } catch (e) { return false; }
+    return true;
+  }
+  root.__joinFromLink = function (code) {
+    code = String(code || '').replace(/\D/g, '').slice(0, 6);
+    if (code.length !== 6) return false;
+    try {
+      if (!S.open) open();
+      const inp = document.getElementById('war-code-in');
+      if (inp) inp.value = code;
+      const panel = document.getElementById('war-online');
+      if (panel) panel.classList.add('on');
+      netOpen(code, 'guest');
+      S.turn = 'b';
+      hidePick(); showMatchForLink();
+      return true;
+    } catch (e) { return false; }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(bootFromLink, 250); });
+  } else setTimeout(bootFromLink, 250);
+
   function showMatchForLink() {
     // a ?room= link drops the player straight into the match, past the home screen
     const home = document.getElementById('war-home');
@@ -1857,8 +1923,15 @@
     S.cvs = document.getElementById('warcanvas');
     S.ctx = S.cvs.getContext('2d');
     resize(); reset(); bind(); buildEmotes(); refreshChip(); showHome();
-    setTimeout(function () { if (joinFromLink()) showMatchForLink(); }, 500);
-    openPick();
+    const linked = joinFromLink();
+    if (linked) {
+      const pk = document.getElementById('war-pick');
+      if (pk) pk.classList.remove('on');
+      scr.classList.remove('picking');
+      showMatchForLink();
+    }
+    setTimeout(function () { if (!linked && joinFromLink()) { hidePick(); showMatchForLink(); } }, 500);
+    if (!linked) openPick();
     S.last = 0;
     root.cancelAnimationFrame(S.raf);
     S.raf = root.requestAnimationFrame(loop);
