@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.9';
+  const VERSION = '1.10';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -115,11 +115,64 @@
     { id: 'curly', lvl: 1, price: 0 },
     { id: 'braid', lvl: 1, price: 0 }
   ];
+  // Any store written by an older build has to be carried over, whatever it was called.
+  // Nothing may ever overwrite a wallet with a fresh empty one: the merge keeps the bigger
+  // coins, xp, gems and the union of everything owned.
+  function mergeStore(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    const out = {};
+    Object.keys(a).forEach(function (k) { out[k] = a[k]; });
+    Object.keys(b).forEach(function (k) { if (out[k] === undefined) out[k] = b[k]; });
+    ['coins', 'xp', 'gems'].forEach(function (k) {
+      const x = a[k] || 0, y = b[k] || 0;
+      if (x || y) out[k] = Math.max(x, y);
+    });
+    out.owner = !!(a.owner || b.owner);
+    const wa = a.war || {}, wb = b.war || {}, wm = {};
+    Object.keys(wa).forEach(function (k) { wm[k] = wa[k]; });
+    Object.keys(wb).forEach(function (k) { if (wm[k] === undefined) wm[k] = wb[k]; });
+    const un = function (p, q) { return (p || []).concat(q || []).filter(function (v, i, arr) { return arr.indexOf(v) === i; }); };
+    wm.owned = un(wa.owned, wb.owned);
+    wm.chars = un(wa.chars, wb.chars);
+    if (wa.record || wb.record) wm.record = { w: Math.max((wa.record || {}).w || 0, (wb.record || {}).w || 0), l: Math.max((wa.record || {}).l || 0, (wb.record || {}).l || 0) };
+    out.war = wm;
+    return out;
+  }
+  function findOldStore() {
+    let best = null;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === STORE_KEY || k === 'madf3ya.owner') continue;
+        let v = null;
+        try { v = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { continue; }
+        if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
+        if (!('coins' in v) && !('xp' in v) && !('war' in v) && !('gems' in v)) continue;
+        best = mergeStore(best, v);
+      }
+    } catch (e) {}
+    return best;
+  }
   function loadStore() {
     try {
       let raw = localStorage.getItem(STORE_KEY);
-      if (!raw) { raw = localStorage.getItem(STORE_OLD); if (raw) localStorage.setItem(STORE_KEY, raw); }
-      return JSON.parse(raw || '{}');
+      if (!raw) {
+        raw = localStorage.getItem(STORE_OLD);
+        if (raw) localStorage.setItem(STORE_KEY, raw);
+      }
+      let cur = null;
+      try { cur = JSON.parse(raw || 'null'); } catch (e) { cur = null; }
+      // a fresh empty store (written by a first run of a newer build) must still pick up an
+      // older wallet that is sitting on the device
+      if (!cur || (!cur.coins && !cur.xp && !cur.gems)) {
+        const found = findOldStore();
+        if (found) {
+          cur = mergeStore(found, cur || {});
+          localStorage.setItem(STORE_KEY, JSON.stringify(cur));
+        }
+      }
+      return cur || {};
     } catch (e) { return {}; }
   }
   function saveStore(o) { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {} }
