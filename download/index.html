@@ -68,7 +68,7 @@
         <span class="chip" id="sz">235 كيلوبايت</span>
         <span class="chip">15 ديسمبر 2026</span>
       </div>
-      <a class="dl" href="madf3ya.apk" download>
+      <a class="dl" href="/downloads/madf3ya.apk" download>
         <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 18.5h15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
         تحميل
       </a>
@@ -90,7 +90,7 @@
 </div>
 <script>
   // the size chip reads the real file, so it can never drift from what is being downloaded
-  fetch('madf3ya.apk',{method:'HEAD'}).then(function(r){
+  fetch('/downloads/madf3ya.apk',{method:'HEAD'}).then(function(r){
     var n=+(r.headers.get('content-length')||0);
     if(n>0){document.getElementById('sz').textContent=Math.round(n/1024)+' كيلوبايت';}
   }).catch(function(){});
