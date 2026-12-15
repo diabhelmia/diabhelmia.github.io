@@ -1293,6 +1293,9 @@
   }
 
   function drawAim(c) {
+    // never draw the aim readout while the pick screen is up
+    const sw = document.getElementById('s-war');
+    if (sw && sw.classList.contains('picking')) return;
     const m = muzzle('p');
     const a = S.aim.ang * Math.PI / 180;
     const w = WEAPONS[S.weapon];
