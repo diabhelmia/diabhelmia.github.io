@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.5';
+  const VERSION = '1.6';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -338,8 +338,60 @@
     w.history.unshift({ w: win ? 1 : 0, me: S.hp.b, op: S.hp.p, nm: (S.peerName || 'البوت'), d: Date.now() });
     if (w.history.length > 20) w.history.length = 20;
     saveStore(s);
+    bumpMission('played', 1);
+    if (win) bumpMission('wins', 1);
     return { coins: coins, xp: xp };
   }
+  // ---------- missions: three simple goals, progress kept in the same local store ----------
+  const MISSIONS = [
+    { id: 'wins3',   key: 'wins',   goal: 3, coins: 150, nm: 'اكسب ٣ ماتشات' },
+    { id: 'heads5',  key: 'heads',  goal: 5, coins: 120, nm: 'اضرب ٥ رؤوس' },
+    { id: 'played5', key: 'played', goal: 5, coins: 100, nm: 'العب ٥ ماتشات' }
+  ];
+  function missionState() {
+    const s = st();
+    if (!s.missions) s.missions = { wins: 0, heads: 0, played: 0, claimed: {} };
+    const m = s.missions;
+    if (!m.claimed) m.claimed = {};
+    return { s: s, m: m };
+  }
+  function bumpMission(key, by) {
+    const q = missionState();
+    q.m[key] = (q.m[key] || 0) + (by || 1);
+    saveStore(q.s);
+    return claimMissions();
+  }
+  // every finished mission pays out once
+  function claimMissions() {
+    const q = missionState();
+    let paid = 0;
+    MISSIONS.forEach(function (M) {
+      if (!q.m.claimed[M.id] && (q.m[M.key] || 0) >= M.goal) {
+        q.m.claimed[M.id] = 1; q.s.coins = (q.s.coins || 0) + M.coins; paid += M.coins;
+      }
+    });
+    if (paid) { saveStore(q.s); refreshChip(); toast('مهمة خلصت: +' + paid + ' كوين'); }
+    return paid;
+  }
+  function renderMissions() {
+    const box = document.getElementById('war-mis-list');
+    if (!box) return;
+    const q = missionState();
+    let html = '';
+    MISSIONS.forEach(function (M) {
+      const done = !!q.m.claimed[M.id];
+      const n = Math.min(M.goal, q.m[M.key] || 0);
+      const pct = Math.round(n / M.goal * 100);
+      html += '<div class="mrow' + (done ? ' done' : '') + '">' +
+        '<div class="mtop"><span class="mnm">' + M.nm + '</span>' +
+        '<span class="mcoin">+' + M.coins + '</span></div>' +
+        '<div class="mbar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="mfoot"><span>' + n + ' / ' + M.goal + '</span>' +
+        (done ? '<span class="mdone">خلصت ✓</span>' : '') + '</div></div>';
+    });
+    box.innerHTML = html;
+  }
+
   function buildEmotes() {
     const bar = document.getElementById('war-emotes');
     if (!bar || bar.childElementCount) return;
@@ -492,6 +544,7 @@
         const rel = (y - p.y);                  // negative is higher up the body
         const zone = rel < -120 ? 'head' : (rel < -50 ? 'body' : 'legs');
         const mult = zone === 'head' ? 1.5 : (zone === 'body' ? 1 : 0.7);
+        if (zone === 'head' && who === 'b') bumpMission('heads', 1);
         const dmg = Math.round(w.dmg * (1 - d / w.rad * 0.65) * mult);
         S.hp[who] = Math.max(0, S.hp[who] - dmg);
         if (who === 'p') sndSay(HIT_SAY); else sndSay(DEAL_SAY);
@@ -1784,6 +1837,10 @@
     document.querySelectorAll('#war-diff .df').forEach(function (b) {
       b.addEventListener('click', function () { setDiff(b.getAttribute('data-d')); });
     });
+    const mb = document.getElementById('war-missions-btn');
+    if (mb) mb.addEventListener('click', function () { renderMissions(); document.getElementById('war-missions').classList.add('on'); });
+    const mc = document.getElementById('war-mis-close');
+    if (mc) mc.addEventListener('click', function () { document.getElementById('war-missions').classList.remove('on'); });
     const hs = document.getElementById('war-shop2');
     if (hs) hs.addEventListener('click', function () { renderShop(); document.getElementById('war-shop').classList.add('on'); });
     const ob = document.getElementById('war-online-btn');
