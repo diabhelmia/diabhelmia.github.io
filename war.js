@@ -393,14 +393,14 @@
     const lp = a.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.value = 1800; lp.Q.value = 0.6;
     lp.connect(out(a));
-    if (i === 1) { tone(105, 52, 0.16, 'sine', 0.16, 0, lp); noise(0.11, 0.12, 650, 170); }          // bomb: a low thump
-    else if (i === 2) { noise(0.24, 0.13, 1500, 520, 1.3); tone(460, 760, 0.16, 'triangle', 0.045, 0, lp); }  // rocket: a soft whoosh
-    else { tone(220, 100, 0.09, 'triangle', 0.09, 0, lp); noise(0.06, 0.09, 900, 320); }             // shell: a short pop
+    if (i === 1) { tone(105, 52, 0.16, 'sine', 0.09, 0, lp); noise(0.11, 0.06, 650, 170); }          // bomb: a low thump
+    else if (i === 2) { noise(0.24, 0.07, 1500, 520, 1.3); tone(460, 760, 0.16, 'triangle', 0.03, 0, lp); }  // rocket: a soft whoosh
+    else { tone(220, 100, 0.09, 'triangle', 0.05, 0, lp); noise(0.06, 0.05, 900, 320); }             // shell: a short pop
   }
   function sndBoom(i) {
-    if (i === 1) { noise(0.85, 0.55, 1500, 90, 0.8); tone(90, 38, 0.7, 'sine', 0.35); }
-    else if (i === 2) { noise(0.30, 0.32, 2600, 600, 1.2); tone(360, 80, 0.20, 'triangle', 0.11); }
-    else { noise(0.50, 0.34, 2000, 130, 0.9); tone(120, 46, 0.40, 'sine', 0.20); }
+    if (i === 1) { noise(0.85, 0.26, 1500, 90, 0.8); tone(90, 38, 0.7, 'sine', 0.16); }
+    else if (i === 2) { noise(0.30, 0.15, 2600, 600, 1.2); tone(360, 80, 0.20, 'triangle', 0.05); }
+    else { noise(0.50, 0.16, 2000, 130, 0.9); tone(120, 46, 0.40, 'sine', 0.10); }
   }
   // the hit itself: a thud plus a crack, louder and heavier the more damage it did
   function sndImpact(dmg) {
@@ -693,6 +693,18 @@
     S.moveLeft -= Math.abs(nx - me);
     hud();
   }
+  // undo the shot before it leaves: the aim goes back to the starting angle and power
+  function cancelAim() {
+    if (S.phase !== 'aim' || S.turn !== 'p') return;
+    S.aim.cancel = true;
+    S.aim.drag = false;
+    S.aim.px = null; S.aim.py = null;
+    S.aim.ang = 45; S.aim.pow = 55;
+    sndCharge(false);
+    hud();
+    toast('اتلغت، صوّب من الأول');
+  }
+
   function fire() {
     if (S.phase !== 'aim' || S.turn !== 'p') return;
     if (!weaponUnlocked(S.weapon)) { toast('السلاح ده مقفول'); return; }
@@ -1377,69 +1389,43 @@
     let vx = Math.cos(a) * v, vy = -Math.sin(a) * v;
     const dirX = Math.cos(a), dirY = -Math.sin(a);
 
-    // ---- the pull: a band from the muzzle to your finger, so the hand and the shot agree ----
-    if (S.aim.drag && S.aim.px != null) {
-      const fx = S.aim.px, fy = S.aim.py;
-      c.save();
-      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 7; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(fx, fy); c.stroke();
-      c.strokeStyle = 'rgba(245,179,1,.75)'; c.lineWidth = 3;
-      c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(fx, fy); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.85)';
-      c.beginPath(); c.arc(fx, fy, 11, 0, Math.PI * 2); c.fill();
-      c.fillStyle = 'rgba(245,179,1,.9)';
-      c.beginPath(); c.arc(fx, fy, 6, 0, Math.PI * 2); c.fill();
-      c.restore();
-    }
-
-    // ---- the aiming arrow: thick, bright, impossible to miss ----
-    const alen = 120 + S.aim.pow * 1.1;                  // longer the harder you pull
-    const tipX = m.x + dirX * alen, tipY = m.y + dirY * alen;
-    c.save();
-    c.lineCap = 'round';
-    // dark outline first, then the bright core, so it reads on sky and on ground
-    c.strokeStyle = 'rgba(20,30,40,.55)'; c.lineWidth = 15;
-    c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(tipX, tipY); c.stroke();
-    const grd = c.createLinearGradient(m.x, m.y, tipX, tipY);
-    grd.addColorStop(0, 'rgba(245,179,1,.95)'); grd.addColorStop(1, 'rgba(255,120,60,.95)');
-    c.strokeStyle = grd; c.lineWidth = 9;
-    c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(tipX, tipY); c.stroke();
-    // arrow head
-    const hx = dirX, hy = dirY;
-    const px = -hy, py = hx;
-    c.fillStyle = '#FF7A3C';
-    c.beginPath();
-    c.moveTo(tipX + hx * 26, tipY + hy * 26);
-    c.lineTo(tipX + px * 16 - hx * 4, tipY + py * 16 - hy * 4);
-    c.lineTo(tipX - px * 16 - hx * 4, tipY - py * 16 - hy * 4);
-    c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(20,30,40,.5)'; c.lineWidth = 3; c.stroke();
-
-    // ---- the flight preview beyond the arrow ----
+    // ---- one line only: the shell's real path, leaving the muzzle ----
     let x = m.x, y = m.y, pvx = vx, pvy = vy;
-    c.setLineDash([10, 14]);
-    c.lineWidth = 4;
-    c.strokeStyle = 'rgba(255,255,255,.9)';
-    c.beginPath(); c.moveTo(x, y);
-    for (let i = 0; i < 26; i++) {
+    const pts = [[x, y]];
+    for (let i = 0; i < 40; i++) {
       pvy += GRAV * w.grav / 60; pvx += S.wind * 2.0 / 60;
       x += pvx / 60; y += pvy / 60;
-      c.lineTo(x, y);
+      pts.push([x, y]);
+      if (y > groundY(x) || x < 0 || x > W) break;
     }
-    c.stroke();
+    c.save();
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    // the arc is dotted, exactly on the shell's path: gravity and wind already baked in
+    c.setLineDash([3, 15]);
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    c.strokeStyle = 'rgba(18,30,40,.45)'; c.lineWidth = 11; c.stroke();
+    c.strokeStyle = '#FFD75E'; c.lineWidth = 6; c.stroke();
     c.setLineDash([]);
+    // the landing point
+    const last = pts[pts.length - 1];
+    c.fillStyle = 'rgba(18,30,40,.5)';
+    c.beginPath(); c.arc(last[0], last[1], 10, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#FFD75E';
+    c.beginPath(); c.arc(last[0], last[1], 6, 0, Math.PI * 2); c.fill();
 
-    // ---- the readout, right next to the arrow: numbers only, so it always reads ----
+    // ---- the readout next to the muzzle: numbers only, so it always reads ----
     const label = Math.round(S.aim.ang) + '°  ' + Math.round(S.aim.pow) + '%';
-    c.font = '900 34px system-ui, sans-serif';
+    c.font = '900 32px system-ui, sans-serif';
     const tw = c.measureText(label).width;
-    const bx = tipX + 24, by = tipY - 26;
+    const bx = m.x + dirX * 40 - (dirX < 0 ? tw + 24 : 0);
+    const by = m.y + dirY * 40 - 78;
     c.fillStyle = 'rgba(12,30,40,.82)';
-    c.beginPath(); c.roundRect(bx - 12, by - 30, tw + 24, 44, 14); c.fill();
+    c.beginPath(); c.roundRect(bx - 12, by - 26, tw + 24, 42, 13); c.fill();
     c.strokeStyle = 'rgba(245,179,1,.9)'; c.lineWidth = 3; c.stroke();
     c.fillStyle = '#FFFFFF';
     c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillText(label, bx, by - 7);
+    c.fillText(label, bx, by - 5);
     c.restore();
   }
 
@@ -1563,6 +1549,8 @@
     });
     const fb = document.getElementById('war-fire');
     if (fb) fb.classList.toggle('off', S.turn !== 'p' || S.phase !== 'aim');
+    const cbtn = document.getElementById('war-cancel');
+    if (cbtn) cbtn.classList.toggle('off', S.turn !== 'p' || S.phase !== 'aim');
     const mv = document.getElementById('war-move');
     if (mv) {
       const on = S.turn === 'p' && S.phase === 'aim';
@@ -1711,12 +1699,17 @@
   function bind() {
     const c = S.cvs;
     let start = null;
+    // the drag works from anywhere on the field, not just on top of the cannon
+    const blocked = function (t) {
+      return !!(t && t.closest && t.closest('#war-move,#war-weps,.war-bot,#war-lvl,#war-fire,#war-cancel,.warpanel,#war-pick,#war-over,#war-home,.hchip,#war-emotes'));
+    };
     c.addEventListener('pointerdown', function (ev) {
       if (S.phase !== 'aim' || S.turn !== 'p') return;
+      if (blocked(ev.target)) return;
       const p = toWorld(ev.clientX, ev.clientY);
       start = p; S.aim.drag = true; S.aim.px = p.x; S.aim.py = p.y;
       sndCharge(true, S.aim.pow);
-      c.setPointerCapture(ev.pointerId);
+      try { c.setPointerCapture(ev.pointerId); } catch (e) {}
     });
     // slingshot aim: pull back to load the power, move up/down to set the angle,
     // let go and the shell flies
@@ -1725,8 +1718,8 @@
       const p = toWorld(ev.clientX, ev.clientY);
       const back = start.x - p.x;            // pulling towards your own side
       const lift = p.y - start.y;            // down = higher arc
-      S.aim.pow = clamp(back / 7, 0, 100);       // a full 100% takes a long, deliberate pull
-      S.aim.ang = clamp(45 + lift * 0.06, 0, 90); // gentle: the angle moves with the hand, no snapping
+      S.aim.pow = clamp(back / 2.2, 0, 100);      // a short pull already fills the bar
+      S.aim.ang = clamp(45 + lift * 0.16, 0, 90); // the angle follows the hand, no snapping
       S.aim.px = p.x; S.aim.py = p.y;
       sndChargeSet(S.aim.pow);
       hud();
@@ -1735,6 +1728,7 @@
       if (!S.aim.drag) return;
       S.aim.drag = false; start = null; sndCharge(false);
       S.aim.px = null; S.aim.py = null;
+      if (S.aim.cancel) { S.aim.cancel = false; return; }
       if (S.aim.pow >= 6) fire();
     });
     c.addEventListener('pointercancel', function () {
@@ -1742,6 +1736,8 @@
     });
     const fb = document.getElementById('war-fire');
     if (fb) fb.addEventListener('click', function () { sndCharge(false); fire(); });
+    const cb = document.getElementById('war-cancel');
+    if (cb) cb.addEventListener('click', function () { cancelAim(); });
     const title = document.querySelector('#war-home .t');
     const opanel = document.getElementById('war-owner');
     if (title && opanel) {
