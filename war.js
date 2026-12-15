@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.8';
+  const VERSION = '1.9';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -1361,6 +1361,15 @@
       el.classList.toggle('locked', !charUnlocked(id));
     });
   }
+  // start a match against the bot with the level that was picked
+  function startBotMatch() {
+    hideHome();
+    S.online = false; S.role = null; S.net = null;
+    reset();
+    S.turn = 'p'; S.phase = 'aim'; S.turnT = 20;
+    hud();
+  }
+
   function hideHome() { const h = document.getElementById('war-home'); if (h) h.classList.remove('on'); }
   function openPick() {
     const box = document.getElementById('war-pick');
@@ -1844,11 +1853,16 @@
     if (again) again.addEventListener('click', reset);
     const hp1 = document.getElementById('war-play');
     if (hp1) hp1.addEventListener('click', function () {
-      hideHome();
-      S.online = false; S.role = null; S.net = null;
-      reset();
-      S.turn = 'p'; S.phase = 'aim'; S.turnT = 20;
-      hud();
+      document.getElementById('war-botlv').classList.add('on');
+    });
+    const blc = document.getElementById('war-botlv-close');
+    if (blc) blc.addEventListener('click', function () { document.getElementById('war-botlv').classList.remove('on'); });
+    document.querySelectorAll('#war-botlv .lvbtn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        setDiff(b.getAttribute('data-d'));
+        document.getElementById('war-botlv').classList.remove('on');
+        startBotMatch();
+      });
     });
     const ho = document.getElementById('war-online2');
     if (ho) ho.addEventListener('click', function () { hideHome(); document.getElementById('war-online').classList.add('on'); });
