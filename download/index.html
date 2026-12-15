@@ -39,15 +39,20 @@
     font-size:15px;font-weight:900;color:#1B5FA8;text-decoration:none;background:#F3FAFE;
     box-shadow:0 4px 0 #D8EBF5}
   .play:active{transform:translateY(3px);box-shadow:0 1px 0 #D8EBF5}
-  .shelf{margin:16px 2px 0}
+  .shelf{margin:16px 2px 8px}
   .shelf .lbl{font-size:13px;font-weight:900;color:#12506B;margin:0 4px 8px;
     text-shadow:0 1px 0 rgba(255,255,255,.7)}
-  .row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;
-    -webkit-overflow-scrolling:touch}
-  .row::-webkit-scrollbar{display:none}
-  .row img{width:118px;height:236px;object-fit:cover;border-radius:14px;flex:0 0 auto;scroll-snap-align:start;
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 2px 6px}
+  .row img{width:100%;height:auto;display:block;border-radius:14px;
     border:3px solid #fff;box-shadow:0 10px 18px -10px rgba(10,60,80,.65)}
-  .foot{margin:8px 4px 0;font-size:11.5px;font-weight:800;color:#2C6478;text-align:center;
+  .verline{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .verline .vb{background:#12414F;color:#fff;font-weight:900;font-size:15px;padding:8px 14px;border-radius:13px;
+    box-shadow:0 4px 0 #0A2A33;letter-spacing:.3px}
+  .verline .vsub{font-size:12.5px;font-weight:900;color:#2C6478}
+  .shot{text-align:center}
+  .shot .cap{margin-top:5px;font-size:11.5px;font-weight:900;color:#12506B;
+    text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  .foot{margin:22px 4px 0;font-size:11.5px;font-weight:800;color:#2C6478;text-align:center;
     text-shadow:0 1px 0 rgba(255,255,255,.6)}
 </style>
 </head>
@@ -64,7 +69,6 @@
         </div>
       </div>
       <div class="meta">
-        <span class="chip">الإصدار 1.24</span>
         <span class="chip" id="sz">235 كيلوبايت</span>
         <span class="chip">15 ديسمبر 2026</span>
       </div>
@@ -72,15 +76,20 @@
         <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 18.5h15" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
         تحميل
       </a>
+      <div class="verline">
+        <span class="vb">الإصدار 1.24</span>
+        <span class="vsub">أندرويد · بيتسطب من غير متجر</span>
+      </div>
     </div>
   </div>
 
   <div class="shelf">
     <div class="lbl">من جوا اللعبة</div>
     <div class="row">
-      <img src="shots/chars.png" alt="الشخصيات">
-      <img src="shots/match.png" alt="الماتش">
-      <img src="shots/shop.png" alt="المتجر">
+      <div class="shot"><img src="shots/home.png" alt="الشاشة الرئيسية"><div class="cap">الرئيسية</div></div>
+      <div class="shot"><img src="shots/match.png" alt="الملعب"><div class="cap">الملعب</div></div>
+      <div class="shot"><img src="shots/shop.png" alt="المتجر"><div class="cap">المتجر</div></div>
+      <div class="shot"><img src="shots/stages.png" alt="الطور الفردي"><div class="cap">الطور الفردي</div></div>
     </div>
   </div>
   <p class="foot">بيتسطب على الموبايل ويفتح من غير نت</p>
