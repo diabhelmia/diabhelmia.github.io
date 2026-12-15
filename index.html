@@ -505,6 +505,13 @@ input.name-input:focus{border-color:#2E8BE6}
   background:#3E8E5A;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;
   font-size:14px;box-shadow:0 3px 0 #27603C}
 #war-shop .scard.lockedcard{opacity:.55}
+#war-botlv .lvbtn{width:100%;border:0;border-radius:16px;padding:14px;margin-bottom:10px;text-align:right;
+  background:linear-gradient(#2E6B8C,#1B4759);color:#fff;display:flex;flex-direction:column;gap:3px;
+  box-shadow:0 5px 0 rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.15)}
+#war-botlv .lvbtn b{font-size:18px}
+#war-botlv .lvbtn small{font-size:12px;color:#B9D4E2;font-weight:800}
+#war-botlv .lvbtn[data-d="easy"]{background:linear-gradient(#6FD39A,#2E8B5E)}
+#war-botlv .lvbtn[data-d="hard"]{background:linear-gradient(#F18A22,#C4600F)}
 #war-missions .mrow{background:linear-gradient(#1B4759,#12303D);border-radius:16px;padding:12px 14px;margin-bottom:10px;
   box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.08)}
 #war-missions .mrow.done{background:linear-gradient(#1E5C36,#15452A)}
@@ -593,11 +600,6 @@ input.name-input:focus{border-color:#2E8BE6}
           <svg viewBox="0 0 24 24" width="24" height="24"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.5a5 5 0 0 1 6 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="12" cy="20" r="1.8" fill="#fff"/></svg>
           العب مع صاحبك
         </button>
-        <div id="war-diff" aria-label="مستوى البوت">
-          <button class="df" data-d="easy">سهل</button>
-          <button class="df on" data-d="mid">متوسط</button>
-          <button class="df" data-d="hard">صعب</button>
-        </div>
         <button class="door online" id="war-play">
           <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg>
           العب مع البوت
@@ -647,6 +649,15 @@ input.name-input:focus{border-color:#2E8BE6}
       <div id="war-shop-list"></div>
     </div></div>
 
+    <div class="warpanel" id="war-botlv"><div class="inner">
+      <h3>اختار مستوى البوت</h3>
+      <div id="war-botlv-list">
+        <button class="lvbtn" data-d="easy"><b>سهل</b><small>بيصوّب بعيد عنك</small></button>
+        <button class="lvbtn" data-d="mid"><b>متوسط</b><small>بيصوّب قريب</small></button>
+        <button class="lvbtn" data-d="hard"><b>صعب</b><small>بيصوّب عليك بالظبط</small></button>
+      </div>
+      <button class="close" id="war-botlv-close">رجوع</button>
+    </div></div>
     <div class="warpanel" id="war-missions"><div class="inner">
       <h3>المهام</h3>
       <div id="war-mis-list"></div>
