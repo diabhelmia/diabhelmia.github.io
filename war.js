@@ -610,8 +610,18 @@
     toast('كود غلط');
     return false;
   }
-  function doShare(text) {
-    if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+  function doShare(text, url, title) {
+    // the phone's own share sheet, with the code in the message and the link as a link
+    try {
+      if (navigator.share) {
+        const data = { title: title || 'مدفعية', text: text };
+        if (url) data.url = url;
+        if (!navigator.canShare || navigator.canShare(data)) {
+          navigator.share(data).catch(function () {});
+          return;
+        }
+      }
+    } catch (e) {}
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { toast('اتنسخ، ابعته لصاحبك'); },
         function () { toast(text); });
@@ -622,17 +632,17 @@
   function shareRoom() {
     const code = S.room || '';
     if (!code) { toast('اعمل غرفة الأول'); return; }
-    doShare('العب معايا مدفعية — كود الغرفة ' + code + '\n' + GAME_URL + '?room=' + code);
+    doShare('العب معايا مدفعية — كود الغرفة ' + code, GAME_URL + '?room=' + code, 'مدفعية — غرفة ' + code);
   }
   function shareGame() {
-    doShare('العب مدفعية معايا\n' + GAME_URL);
+    doShare('العب مدفعية معايا', GAME_URL, 'مدفعية');
   }
   function shareResult() {
     const won = S.hp.b <= 0;
     const them = S.online ? 'صاحبك' : 'الخصم';
     const txt = (won ? 'كسبت ' + them : 'خسرت من ' + them) + ' في مدفعية\n' +
       'نتيجة ' + Math.round(S.hp.p) + ' - ' + Math.round(S.hp.b) + '\n' + GAME_URL;
-    doShare(txt);
+    doShare(txt, GAME_URL, 'مدفعية');
   }
   function walk(dir) {
     if (S.phase !== 'aim' || S.turn !== 'p' || S.moveLeft <= 0) return;
