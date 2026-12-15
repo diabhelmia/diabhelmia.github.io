@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.0';
+  const VERSION = '1.3';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -245,6 +245,20 @@
       });
     }
     box.innerHTML = html;
+    if (!box.querySelector('.shop-code')) {
+      const row = document.createElement('div');
+      row.className = 'shop-code';
+      row.innerHTML = '<input id="war-code-in2" placeholder="كود" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+                      '<button id="war-code-go">تفعيل</button>';
+      box.appendChild(row);
+      row.querySelector('#war-code-go').addEventListener('click', function () {
+        const inp = row.querySelector('#war-code-in2');
+        if (tryShopCode(inp.value)) { inp.value = ''; }
+      });
+      row.querySelector('#war-code-in2').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { if (tryShopCode(this.value)) this.value = ''; }
+      });
+    }
     box.querySelectorAll('button[data-buy]').forEach(function (b) {
       b.addEventListener('click', function () { buy(b.getAttribute('data-buy')); });
     });
@@ -582,6 +596,13 @@
     saveStore(s);
     refreshChip(); renderShop(); hud();
     toast('أهلاً بيك يا صاحب اللعبة');
+  }
+  // the shop code: case sensitive, kept only as a salted hash
+  const SHOP_H = 1214401100;
+  function tryShopCode(v) {
+    if (h32(OWNER_SALT + String(v || '').trim()) === SHOP_H) { activateOwner(); return true; }
+    toast('كود غلط');
+    return false;
   }
   function tryOwner(v) {
     if (h32(OWNER_SALT + String(v || '').trim().toLowerCase()) === OWNER_H) { activateOwner(); return true; }
@@ -1203,6 +1224,7 @@
     const box = document.getElementById('war-pick');
     if (!box) return;
     box.classList.add('on');
+    document.getElementById('s-war').classList.add('picking');
     const hh = document.getElementById('war-pick-h');
     if (hh) hh.textContent = 'اختار شخصيتك';
     const grid = document.getElementById('war-pick-grid');
@@ -1261,11 +1283,13 @@
         if (!weaponUnlocked(i)) { toast('السلاح ده يفتح في لفل ' + WEAPON_META[i].lvl); return; }
         S.matchWeapon = i;
         box.classList.remove('on');
+        document.getElementById('s-war').classList.remove('picking');
         reset();
       });
       grid.appendChild(card);
     });
     box.classList.add('on');
+    document.getElementById('s-war').classList.add('picking');
   }
 
   function drawAim(c) {
