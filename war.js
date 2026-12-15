@@ -652,8 +652,8 @@
     const s = st();
     s.owner = true;
     try { localStorage.setItem(OWNER_KEY, '1'); } catch (e) {}
-    s.coins = 9999999;
-    s.gems = 99999;
+    s.coins = 999999;
+    s.gems = 9999;
     s.xp = 500000;
     s.war = s.war || {};
     s.war.owned = WEAPON_META.map(function (m) { return m.id; });
