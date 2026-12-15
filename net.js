@@ -186,5 +186,5 @@
     return attempt();
   }
 
-  root.PuckNet = { connectAny: connectAny, BROKERS: BROKERS };
+  root.Madf3yaNet = { connectAny: connectAny, BROKERS: BROKERS };
 })(window);
