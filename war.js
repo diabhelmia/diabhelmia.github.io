@@ -388,19 +388,17 @@
     src.start(t); src.stop(t + dur + 0.02);
   }
   // a launch has to be soft on the ear: short, low-passed, quiet, and never a square wave
-  function sndLaunch(i) {
+  // a short, soft boom: low sine that falls away fast, a whisper of low-passed noise,
+  // nothing sharp and nothing near full scale, so it never clips
+  function sndBoom(i) {
     const a = ac(); if (!a) return;
     const lp = a.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 1800; lp.Q.value = 0.6;
+    lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 0.5;
     lp.connect(out(a));
-    if (i === 1) { tone(105, 52, 0.16, 'sine', 0.09, 0, lp); noise(0.11, 0.06, 650, 170); }          // bomb: a low thump
-    else if (i === 2) { noise(0.24, 0.07, 1500, 520, 1.3); tone(460, 760, 0.16, 'triangle', 0.03, 0, lp); }  // rocket: a soft whoosh
-    else { tone(220, 100, 0.09, 'triangle', 0.05, 0, lp); noise(0.06, 0.05, 900, 320); }             // shell: a short pop
-  }
-  function sndBoom(i) {
-    if (i === 1) { noise(0.85, 0.26, 1500, 90, 0.8); tone(90, 38, 0.7, 'sine', 0.16); }
-    else if (i === 2) { noise(0.30, 0.15, 2600, 600, 1.2); tone(360, 80, 0.20, 'triangle', 0.05); }
-    else { noise(0.50, 0.16, 2000, 130, 0.9); tone(120, 46, 0.40, 'sine', 0.10); }
+    const heavy = i === 1 ? 1 : (i === 2 ? 0.7 : 0.85);
+    tone(110, 42, 0.34 * heavy + 0.12, 'sine', 0.13 * heavy, 0, lp);
+    tone(74, 40, 0.26, 'sine', 0.07 * heavy, 0.01, lp);
+    noise(0.16, 0.06 * heavy, 500, 120, 0.7);
   }
   // the hit itself: a thud plus a crack, louder and heavier the more damage it did
   function sndImpact(dmg) {
@@ -409,23 +407,6 @@
     noise(0.10 + k * 0.10, 0.20 + k * 0.35, 3400, 600, 1.1);
     tone(1200, 300, 0.07, 'square', 0.05 + k * 0.07, 0.01);
   }
-  function sndCharge(on, pow) {
-    const a = ac(); if (!a) return;
-    if (on) {
-      if (chargeOsc) return;
-      chargeOsc = a.createOscillator(); chargeGain = a.createGain();
-      chargeOsc.type = 'triangle';
-      chargeOsc.frequency.value = 200 + (pow || 0) * 6;
-      chargeGain.gain.value = 0.0001;
-      chargeOsc.connect(chargeGain); chargeGain.connect(out(a));
-      chargeOsc.start();
-      chargeGain.gain.exponentialRampToValueAtTime(0.05, a.currentTime + 0.08);
-    } else if (chargeOsc) {
-      try { chargeGain.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.06); chargeOsc.stop(a.currentTime + 0.09); } catch (e) {}
-      chargeOsc = null; chargeGain = null;
-    }
-  }
-  function sndChargeSet(pow) { if (chargeOsc && ac()) chargeOsc.frequency.setTargetAtTime(200 + pow * 6, ac().currentTime, 0.02); }
   function sndEnd(win) {
     const notes = win ? [523, 659, 784, 1046] : [392, 330, 262];
     notes.forEach(function (f, i) { tone(f, f, 0.22, 'triangle', 0.16, i * 0.13); });
@@ -700,7 +681,6 @@
     S.aim.drag = false;
     S.aim.px = null; S.aim.py = null;
     S.aim.ang = 45; S.aim.pow = 55;
-    sndCharge(false);
     hud();
     toast('اتلغت، صوّب من الأول');
   }
@@ -711,7 +691,6 @@
     const w = WEAPONS[S.weapon];
     S.shots.p++;
     S.shell = launch('p', S.aim.ang, S.aim.pow, w);
-    sndLaunch(S.weapon);
     S.phase = 'fly';
     if (S.online) netSend({ t: 'shot', ang: Math.round(S.aim.ang * 10) / 10, pow: Math.round(S.aim.pow), w: S.weapon, x: Math.round(S.pos.p) });
     hud();
@@ -766,7 +745,6 @@
     S.aim.ang = best.ang; S.aim.pow = best.pow;
     S.shots.b++;
     S.shell = launch('b', best.ang, best.pow, w);
-    sndLaunch(WEAPONS.indexOf(w));
     S.phase = 'fly';
     hud();
   }
@@ -1631,7 +1609,6 @@
       const wi = o.w | 0;                           // their weapon, only for their shell
       if (o.x) S.pos.b = o.x;                       // the other phone's new spot
       S.shell = launch('b', o.ang, o.pow, WEAPONS[wi]);
-      sndLaunch(wi);
       S.phase = 'fly';
       S.shots[S.role === 'host' ? 'b' : 'p']++;
       hud();
@@ -1708,7 +1685,6 @@
       if (blocked(ev.target)) return;
       const p = toWorld(ev.clientX, ev.clientY);
       start = p; S.aim.drag = true; S.aim.px = p.x; S.aim.py = p.y;
-      sndCharge(true, S.aim.pow);
       try { c.setPointerCapture(ev.pointerId); } catch (e) {}
     });
     // slingshot aim: pull back to load the power, move up/down to set the angle,
@@ -1718,24 +1694,27 @@
       const p = toWorld(ev.clientX, ev.clientY);
       const back = start.x - p.x;            // pulling towards your own side
       const lift = p.y - start.y;            // down = higher arc
-      S.aim.pow = clamp(back / 2.2, 0, 100);      // a short pull already fills the bar
+      const backHome = Math.hypot(p.x - start.x, p.y - start.y) < 22;  // finger back on the start point
+      S.aim.cancel = backHome;
+      S.aim.pow = backHome ? 0 : clamp(back / 2.2, 0, 100);      // a short pull already fills the bar
       S.aim.ang = clamp(45 + lift * 0.16, 0, 90); // the angle follows the hand, no snapping
       S.aim.px = p.x; S.aim.py = p.y;
-      sndChargeSet(S.aim.pow);
       hud();
     });
+    // let go = shoot; bring the finger back to where it started = the shot is cancelled
     c.addEventListener('pointerup', function () {
       if (!S.aim.drag) return;
-      S.aim.drag = false; start = null; sndCharge(false);
-      S.aim.px = null; S.aim.py = null;
-      if (S.aim.cancel) { S.aim.cancel = false; return; }
-      if (S.aim.pow >= 6) fire();
+      const wasCancel = S.aim.cancel;
+      S.aim.drag = false; start = null;
+      S.aim.px = null; S.aim.py = null; S.aim.cancel = false;
+      if (wasCancel || S.aim.pow < 6) { S.aim.ang = 45; S.aim.pow = 55; hud(); return; }
+      fire();
     });
     c.addEventListener('pointercancel', function () {
-      S.aim.drag = false; start = null; sndCharge(false);
+      S.aim.drag = false; start = null;
     });
     const fb = document.getElementById('war-fire');
-    if (fb) fb.addEventListener('click', function () { sndCharge(false); fire(); });
+    if (fb) fb.addEventListener('click', function () { fire(); });
     const cb = document.getElementById('war-cancel');
     if (cb) cb.addEventListener('click', function () { cancelAim(); });
     const title = document.querySelector('#war-home .t');
@@ -1963,6 +1942,6 @@
   }
   root.War = { drawFighter: drawFighter, charById: charById, demoHit: demoHit, rangeOf: rangeOf, netOpen: netOpen, stateMsg: stateMsg, open: open, close: close, S: S, reset: reset, fire: fire, WEAPONS: WEAPONS,
     CHARS: CHARS, chooseChar: chooseChar, openPick: openPick, portrait: portrait,
-    snd: { launch: sndLaunch, boom: sndBoom, impact: sndImpact, end: sndEnd, charge: sndCharge },
+    snd: { boom: sndBoom, impact: sndImpact, end: sndEnd },
     boom: boom, charPos: charPos };
 })(window);
