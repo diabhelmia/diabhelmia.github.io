@@ -219,13 +219,13 @@
         const own = w.owned.indexOf(meta.id) >= 0;
         const can = lv >= meta.lvl;
         html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
+          (own ? '<div class="ok">✓</div>' : '') +
           '<div class="ic">' + (WICON[wp.id] || ICONS.fire) + '</div>' +
-          '<div class="body"><div class="nm">' + wp.name + '</div>' +
-            '<div class="st"><span>ضرر <b>' + wp.dmg + '</b></span><span>نطاق <b>' + wp.rad + '</b></span>' +
-            (meta.lvl > 1 ? '<span>يفتح في لفل <b>' + meta.lvl + '</b></span>' : '') + '</div></div>' +
-          (own ? '<button class="owned" disabled>مملوك</button>' :
+          '<div class="nm">' + wp.name + '</div>' +
+          '<div class="st"><span>ضرر <b>' + wp.dmg + '</b></span><span>نطاق <b>' + wp.rad + '</b></span></div>' +
+          (own ? '<button class="ownedb" disabled>مملوك</button>' :
            can ? '<button class="buy" data-buy="w:' + i + '">' + meta.price + ' كوين</button>' :
-                 '<button class="locked" disabled>لفل ' + meta.lvl + '</button>') + '</div>';
+                 '<button class="lockedb" disabled>لفل ' + meta.lvl + '</button>') + '</div>';
       });
     } else {
       CHARS.forEach(function (CH) {
@@ -234,16 +234,18 @@
         const can = lv >= meta.lvl;
         const isMine = s.war && s.war.char === CH.id;
         html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
-          '<div class="ic ch" style="background:radial-gradient(circle at 32% 26%,' + CH.col + ',#0F2A34)"></div>' +
-          '<div class="body"><div class="nm">' + CH.name + '</div>' +
-            '<div class="st"><span>' + (CH.g === 'f' ? 'بنت' : 'ولد') + '</span>' +
-            (meta.lvl > 1 ? '<span>يفتح في لفل <b>' + meta.lvl + '</b></span>' : '<span>متاح</span>') + '</div></div>' +
-          (own ? '<button class="owned" disabled>' + (isMine ? 'مختار' : 'مملوك') + '</button>' :
+          (own ? '<div class="ok">✓</div>' : '') +
+          '<div class="ic"><canvas data-char="' + CH.id + '" width="150" height="150" style="width:64px;height:64px"></canvas></div>' +
+          '<div class="nm">' + CH.name + '</div>' +
+          '<div class="st"><span>' + (CH.g === 'f' ? 'بنت' : 'ولد') + '</span>' +
+            (meta.lvl > 1 ? '<span>لفل <b>' + meta.lvl + '</b></span>' : '<span>متاح</span>') + '</div>' +
+          (own ? '<button class="ownedb" disabled>' + (isMine ? 'مختار' : 'مملوك') + '</button>' :
            can ? '<button class="buy" data-buy="c:' + CH.id + '">' + meta.price + ' كوين</button>' :
-                 '<button class="locked" disabled>لفل ' + meta.lvl + '</button>') + '</div>';
+                 '<button class="lockedb" disabled>لفل ' + meta.lvl + '</button>') + '</div>';
       });
     }
     box.innerHTML = html;
+    box.querySelectorAll('canvas[data-char]').forEach(function (cv) { portrait(cv, cv.getAttribute('data-char')); });
     if (!box.querySelector('.shop-code')) {
       const row = document.createElement('div');
       row.className = 'shop-code';
