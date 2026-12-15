@@ -107,11 +107,12 @@
     { id: 'bomb',   lvl: 3, price: 350 },
     { id: 'rocket', lvl: 5, price: 800 }
   ];
+  // every character is free and unlocked from the start
   const CHAR_META = [
-    { id: 'fat',   lvl: 1, price: 0    },
-    { id: 'tall',  lvl: 2, price: 250  },
-    { id: 'curly', lvl: 4, price: 600  },
-    { id: 'braid', lvl: 6, price: 900  }
+    { id: 'fat',   lvl: 1, price: 0 },
+    { id: 'tall',  lvl: 1, price: 0 },
+    { id: 'curly', lvl: 1, price: 0 },
+    { id: 'braid', lvl: 1, price: 0 }
   ];
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { return {}; } }
   function saveStore(o) { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {} }
@@ -120,7 +121,7 @@
     s.war = s.war || {};
     const w = s.war;
     w.owned = w.owned || ['shell'];
-    w.chars = w.chars || ['fat'];
+    w.chars = w.chars || CHARS.map(function (c) { return c.id; });
     w.record = w.record || { w: 0, l: 0 };
     w.history = w.history || [];
     w.xp = w.xp || 0;
@@ -135,7 +136,7 @@
   function lvlNow() { return levelInfoW().lv; }
   function coinsNow() { return loadStore().coins || 0; }
   function weaponUnlocked(i) { const m = WEAPON_META[i]; if (!m) return false; const w = st().war; return w.owned.indexOf(m.id) >= 0 || lvlNow() >= m.lvl; }
-  function charUnlocked(id) { const m = CHAR_META.filter(function (c) { return c.id === id; })[0]; if (!m) return false; const w = st().war; return w.chars.indexOf(id) >= 0 || lvlNow() >= m.lvl; }
+  function charUnlocked(id) { return !!charById(id); }
 
   // ---------- shop, profile, level chip, emotes ----------
   // the weapons drawn as they look in play, not as coloured dots
@@ -198,6 +199,10 @@
     if (hc) hc.textContent = isOwner() ? '∞' : (st().coins || 0);
     const hl = document.getElementById('war-home-lv');
     if (hl) hl.textContent = lv;
+    const al = document.getElementById('war-ava-lv');
+    if (al) al.textContent = lv;
+    const rl = document.getElementById('war-res-lv');
+    if (rl) rl.textContent = lv;
     const bar = document.querySelector('#war-xp i');
     if (bar) {
       const li = levelInfoW();
@@ -1264,6 +1269,7 @@
   }
   function chooseChar(id) {
     S.myChar = id;
+    try { const s0 = st(); s0.war.char = id; saveStore(s0); } catch (e) {}
     const others = CHARS.filter(function (c) { return c.id !== id; });
     S.peerChar = others[Math.floor(Math.random() * others.length)].id;
     pickWeaponScreen();
@@ -1482,6 +1488,12 @@
     if (bn) { bn.textContent = S.banner; bn.classList.toggle('on', !!S.banner); }
     const ov = document.getElementById('war-over');
     if (ov) ov.classList.toggle('on', S.phase === 'over');
+    const ra = document.getElementById('war-res-ava');
+    if (ra) {
+      if (S.phase === 'over') {
+        if (!ra._drawn) { try { portrait(ra, (st().war && st().war.char) || S.myChar || 'cat'); } catch (e) {} ra._drawn = 1; }
+      } else ra._drawn = 0;
+    }
     const res = document.getElementById('war-res');
     if (res) res.textContent = S.hp.b <= 0 ? 'كسبت الماتش!' : (S.hp.p <= 0 ? 'خسرت الماتش' : 'خلصت الضربات');
     document.querySelectorAll('#war-weps .wep').forEach(function (el, i) {
@@ -1731,8 +1743,6 @@
     if (ho) ho.addEventListener('click', function () { hideHome(); document.getElementById('war-online').classList.add('on'); });
     const hs = document.getElementById('war-shop2');
     if (hs) hs.addEventListener('click', function () { renderShop(); document.getElementById('war-shop').classList.add('on'); });
-    const hpr = document.getElementById('war-prof2');
-    if (hpr) hpr.addEventListener('click', function () { renderProfile(); document.getElementById('war-prof').classList.add('on'); });
     const ob = document.getElementById('war-online-btn');
     if (ob) ob.addEventListener('click', function () { document.getElementById('war-online').classList.add('on'); });
     const oc = document.getElementById('war-online-close');
@@ -1762,10 +1772,6 @@
     if (sb) sb.addEventListener('click', function () { renderShop(); document.getElementById('war-shop').classList.add('on'); });
     const sc = document.getElementById('war-shop-close');
     if (sc) sc.addEventListener('click', function () { document.getElementById('war-shop').classList.remove('on'); });
-    const pb = document.getElementById('war-prof-btn');
-    if (pb) pb.addEventListener('click', function () { renderProfile(); document.getElementById('war-prof').classList.add('on'); });
-    const pc = document.getElementById('war-prof-close');
-    if (pc) pc.addEventListener('click', function () { document.getElementById('war-prof').classList.remove('on'); });
     const close = document.getElementById('war-close');
     if (close) close.addEventListener('click', function () { root.War.close(); });
   }
@@ -1855,7 +1861,7 @@
     }
     return Math.round(x - m.x);
   }
-  root.War = { demoHit: demoHit, rangeOf: rangeOf, netOpen: netOpen, stateMsg: stateMsg, open: open, close: close, S: S, reset: reset, fire: fire, WEAPONS: WEAPONS,
+  root.War = { drawFighter: drawFighter, charById: charById, demoHit: demoHit, rangeOf: rangeOf, netOpen: netOpen, stateMsg: stateMsg, open: open, close: close, S: S, reset: reset, fire: fire, WEAPONS: WEAPONS,
     CHARS: CHARS, chooseChar: chooseChar, openPick: openPick, portrait: portrait,
     snd: { launch: sndLaunch, boom: sndBoom, impact: sndImpact, end: sndEnd, charge: sndCharge },
     boom: boom, charPos: charPos };
