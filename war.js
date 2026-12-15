@@ -240,7 +240,7 @@
         const isMine = s.war && s.war.char === CH.id;
         html += '<div class="scard ' + (own ? 'ownedcard' : (can ? '' : 'lockedcard')) + '">' +
           (own ? '<div class="ok">✓</div>' : '') +
-          '<div class="ic"><canvas data-char="' + CH.id + '" width="150" height="150" style="width:64px;height:64px"></canvas></div>' +
+          '<div class="ic pwide"><canvas data-char="' + CH.id + '" width="320" height="320" style="width:100%;height:auto;display:block"></canvas></div>' +
           '<div class="nm">' + CH.name + '</div>' +
           '<div class="st"><span>' + (CH.g === 'f' ? 'بنت' : 'ولد') + '</span>' +
             (meta.lvl > 1 ? '<span>لفل <b>' + meta.lvl + '</b></span>' : '<span>متاح</span>') + '</div>' +
@@ -672,15 +672,39 @@
     hud();
   }
 
+  // three bot levels: the same aim solver, a wider or narrower miss and a coarser or finer search
+  const DIFF = {
+    easy: { nm: 'سهل',  err: 115, astep: 6, pstep: 9 },
+    mid:  { nm: 'متوسط', err: 55,  astep: 3, pstep: 5 },
+    hard: { nm: 'صعب',  err: 16,  astep: 2, pstep: 3 }
+  };
+  function diffNow() {
+    let k = 'mid';
+    try { k = localStorage.getItem('war.diff') || 'mid'; } catch (e) {}
+    return DIFF[k] ? k : 'mid';
+  }
+  function setDiff(k) {
+    if (!DIFF[k]) return;
+    try { localStorage.setItem('war.diff', k); } catch (e) {}
+    paintDiff();
+  }
+  function paintDiff() {
+    const k = diffNow();
+    document.querySelectorAll('#war-diff .df').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-d') === k);
+    });
+  }
+
   // the bot: solve the arc, then miss by a little so it is beatable
   function botTurn() {
     if (S.phase === 'over' || !S.open || S.online) return;
     const w = WEAPONS[S.botWeapon | 0] || WEAPONS[0];
     const from = muzzle('b'), to = charPos('p');
-    const err = rnd(-70, 70);
+    const D = DIFF[diffNow()];
+    const err = rnd(-D.err, D.err);
     let best = { ang: 45, pow: 60, score: 1e9 };
-    for (let ang = 15; ang <= 75; ang += 3) {
-      for (let pow = 30; pow <= 100; pow += 4) {
+    for (let ang = 15; ang <= 75; ang += D.astep) {
+      for (let pow = 30; pow <= 100; pow += D.pstep) {
         const s = launch('b', ang, pow, w);
         let x = s.x, y = s.y, vx = s.vx, vy = s.vy, hit = null;
         for (let i = 0; i < 900 && !hit; i++) {
@@ -1741,6 +1765,10 @@
     });
     const ho = document.getElementById('war-online2');
     if (ho) ho.addEventListener('click', function () { hideHome(); document.getElementById('war-online').classList.add('on'); });
+    paintDiff();
+    document.querySelectorAll('#war-diff .df').forEach(function (b) {
+      b.addEventListener('click', function () { setDiff(b.getAttribute('data-d')); });
+    });
     const hs = document.getElementById('war-shop2');
     if (hs) hs.addEventListener('click', function () { renderShop(); document.getElementById('war-shop').classList.add('on'); });
     const ob = document.getElementById('war-online-btn');
