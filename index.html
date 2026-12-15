@@ -451,15 +451,43 @@ input.name-input:focus{border-color:#2E8BE6}
 .pickcard .wicbig svg{width:52px;height:52px}
 #s-war.picking .war-read,#s-war.picking .war-bot,#s-war.picking .war-top,#s-war.picking #war-top2,#s-war.picking #war-emotes,#s-war.picking #war-close,#s-war.picking #war-move,#s-war.picking .war-move{visibility:hidden}
 #war-pick{background:rgba(6,18,24,.78)}
-.shop-code{display:flex;gap:8px;margin:14px 0 4px;justify-content:center}
-.shop-code input{width:150px;border:0;border-radius:12px;padding:10px 12px;font-weight:900;font-size:13px;
+.shop-code{grid-column:1/-1;display:flex;gap:8px;margin:10px 0 2px;justify-content:center}
+.shop-code input{width:160px;flex:0 0 auto;border:0;border-radius:12px;padding:10px 12px;font-weight:900;font-size:13px;
   direction:ltr;text-align:center;background:#0C2230;color:#fff;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
-.shop-code button{border:0;border-radius:12px;padding:10px 14px;font-weight:900;font-size:12.5px;
+.shop-code button{flex:0 0 auto;border:0;border-radius:12px;padding:10px 14px;font-weight:900;font-size:12.5px;
   background:linear-gradient(#FFE08A,#F5B301);color:#2B1A12;box-shadow:0 4px 0 #B58200}
 #war-shop .st{display:flex;flex-wrap:wrap;gap:3px 10px;justify-content:center;align-items:center;
   font-size:11.5px;line-height:1.6;font-weight:800;color:#9FB8C4;direction:rtl}
 #war-shop .st b{color:#F5D48A}
 #war-shop .st span{white-space:nowrap}
+#war-shop .shop-top{display:flex;align-items:center;gap:10px;padding:14px 14px 8px;direction:rtl}
+#war-shop .shoptitle{flex:1;font-weight:900;font-size:21px;color:#fff;letter-spacing:.5px}
+#war-shop .close2{position:static;width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.14);
+  color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center}
+#war-shop .chip2.coins{background:rgba(245,179,1,.18);border:1px solid rgba(245,179,1,.45);border-radius:14px;
+  padding:6px 11px;color:#FFD75E;font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px}
+#war-shop .chip2.lv{display:none}
+#war-shop-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 12px 12px}
+#war-shop .scard{position:relative;background:linear-gradient(#1B4759,#12303D);border-radius:18px;
+  padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.08)}
+#war-shop .scard .ic{width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+#war-shop .scard .ic svg{width:60px;height:60px}
+#war-shop .scard .nm{font-weight:900;color:#fff;font-size:16px}
+#war-shop .scard .st{display:flex;gap:10px;color:#9FB8C4;font-weight:800;font-size:12px;direction:rtl}
+#war-shop .scard .st b{color:#F5D48A}
+#war-shop .scard button{width:100%;border:0;border-radius:12px;padding:9px;font-weight:900;font-size:13px}
+#war-shop .scard button.buy{color:#2B1A12;background:linear-gradient(#FFD75E,#F5B301);box-shadow:0 4px 0 #B58200}
+#war-shop .scard button.ownedb{color:#9FE3B4;background:rgba(62,142,90,.25);box-shadow:0 4px 0 rgba(39,96,60,.5)}
+#war-shop .scard button.lockedb{color:#9FB8C4;background:#2A4757;box-shadow:0 4px 0 #1B3240}
+#war-shop .scard .ok{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;
+  background:#3E8E5A;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;
+  font-size:14px;box-shadow:0 3px 0 #27603C}
+#war-shop .scard.lockedcard{opacity:.55}
+#war-shop .shop-tabs{display:flex;gap:8px;padding:0 14px 10px;direction:rtl}
+#war-shop .shop-tabs .tab{flex:1;border:0;border-radius:12px;padding:9px;font-weight:900;font-size:13px;
+  background:rgba(255,255,255,.10);color:#CFE3EC}
+#war-shop .shop-tabs .tab.on{background:linear-gradient(#FFD75E,#F5B301);color:#2B1A12;box-shadow:0 4px 0 #B58200}
 </style>
 </head>
 <body>
@@ -580,9 +608,9 @@ input.name-input:focus{border-color:#2E8BE6}
 
     <div class="warpanel" id="war-shop"><div class="inner shop2">
       <div class="shop-top">
-        <div class="chip2 coins"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10" fill="#F5B301"/><circle cx="12" cy="12" r="7" fill="#FFD75E"/><path d="M12 7v10M9.4 9.6h4a1.9 1.9 0 0 1 0 3.8h-3a1.9 1.9 0 0 0 0 3.8h4" stroke="#8A5B00" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span id="war-shop-coins">0</span></div>
-        <div class="chip2 lv">لفل <span id="war-shop-lv">1</span></div>
         <button class="close2" id="war-shop-close">✕</button>
+        <div class="shoptitle">المتجر</div>
+        <div class="chip2 coins"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="10" fill="#F5B301"/><circle cx="12" cy="12" r="7" fill="#FFD75E"/><path d="M12 7v10M9.4 9.6h4a1.9 1.9 0 0 1 0 3.8h-3a1.9 1.9 0 0 0 0 3.8h4" stroke="#8A5B00" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span id="war-shop-coins">0</span></div>
       </div>
       <div class="shop-tabs">
         <button class="tab on" data-tab="w">الأسلحة</button>
