@@ -3,7 +3,7 @@
    always give the same path, which is what lets two phones play it over a slow link. */
 (function (root) {
   'use strict';
-  const VERSION = '1.3';
+  const VERSION = '1.4';
 
   const W = 1150, H = 1300;                 // logical world
   const GRAV = 760;
@@ -698,8 +698,8 @@
 
   // three bot levels: the same aim solver, a wider or narrower miss and a coarser or finer search
   const DIFF = {
-    easy: { nm: 'سهل',  err: 115, astep: 6, pstep: 9 },
-    mid:  { nm: 'متوسط', err: 55,  astep: 3, pstep: 5 },
+    easy: { nm: 'سهل',  err: 190, astep: 8, pstep: 12 },
+    mid:  { nm: 'متوسط', err: 62,  astep: 4, pstep: 6 },
     hard: { nm: 'صعب',  err: 16,  astep: 2, pstep: 3 }
   };
   function diffNow() {
@@ -1943,5 +1943,5 @@
   root.War = { drawFighter: drawFighter, charById: charById, demoHit: demoHit, rangeOf: rangeOf, netOpen: netOpen, stateMsg: stateMsg, open: open, close: close, S: S, reset: reset, fire: fire, WEAPONS: WEAPONS,
     CHARS: CHARS, chooseChar: chooseChar, openPick: openPick, portrait: portrait,
     snd: { boom: sndBoom, impact: sndImpact, end: sndEnd },
-    boom: boom, charPos: charPos };
+    boom: boom, charPos: charPos, botTurn: botTurn, diffNow: diffNow };
 })(window);
