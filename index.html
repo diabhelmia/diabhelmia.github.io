@@ -238,6 +238,10 @@ input.name-input:focus{border-color:#2E8BE6}
   box-shadow:0 7px 0 #C4600F,0 12px 20px rgba(0,0,0,.2)}
 #war-home .row2{display:flex;gap:9px}
 #war-home .door.half{flex:1;font-size:14px;padding:13px}
+#war-home .door.shopdoor{background:linear-gradient(#FFD75E,#F5B301);color:#4A2E00;font-size:15px;
+  box-shadow:0 6px 0 #B57A00,0 12px 18px rgba(0,0,0,.22)}
+#war-home .door.misdoor{background:linear-gradient(#6FD39A,#3E8E5A);color:#fff;font-size:15px;
+  box-shadow:0 6px 0 #1E5C36,0 12px 18px rgba(0,0,0,.22)}
 #war-home .door.online{background:linear-gradient(#54B4F2,#2E8BE6);font-size:20px;padding:14px;
   box-shadow:0 7px 0 #1D63AA,0 12px 20px rgba(0,0,0,.2)}
 #war-home .door.prof{background:rgba(255,255,255,.6);color:#1D4E5E;box-shadow:0 5px 0 rgba(0,0,0,.12)}
@@ -500,6 +504,15 @@ input.name-input:focus{border-color:#2E8BE6}
   background:#3E8E5A;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;
   font-size:14px;box-shadow:0 3px 0 #27603C}
 #war-shop .scard.lockedcard{opacity:.55}
+#war-missions .mrow{background:linear-gradient(#1B4759,#12303D);border-radius:16px;padding:12px 14px;margin-bottom:10px;
+  box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.08)}
+#war-missions .mrow.done{background:linear-gradient(#1E5C36,#15452A)}
+#war-missions .mtop{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#fff;font-size:14px}
+#war-missions .mcoin{color:#FFD75E;font-size:13px}
+#war-missions .mbar{height:10px;border-radius:6px;background:rgba(255,255,255,.15);margin:9px 0 6px;overflow:hidden}
+#war-missions .mbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(#FFE08A,#F5B301)}
+#war-missions .mfoot{display:flex;justify-content:space-between;font-weight:800;font-size:12px;color:#9FB8C4;direction:ltr}
+#war-missions .mdone{color:#9FE3B4;direction:rtl}
 #war-shop .shop-tabs{display:flex;gap:8px;padding:0 14px 10px;direction:rtl}
 #war-shop .shop-tabs .tab{flex:1;border:0;border-radius:12px;padding:9px;font-weight:900;font-size:13px;
   background:rgba(255,255,255,.10);color:#CFE3EC}
@@ -565,19 +578,7 @@ input.name-input:focus{border-color:#2E8BE6}
         </div>
       </div>
 
-      <button class="shopbtn" id="war-shop2" aria-label="المتجر">
-          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-          <defs>
-            <linearGradient id="bagG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC24A"/><stop offset="1" stop-color="#E2703A"/></linearGradient>
-            <linearGradient id="bagH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2C6" stop-opacity=".85"/><stop offset="1" stop-color="#FFF2C6" stop-opacity="0"/></linearGradient>
-          </defs>
-          <ellipse cx="16" cy="29.4" rx="9.5" ry="2.1" fill="rgba(10,40,60,.20)"/>
-          <path d="M7.6 8.4h16.8l-1.7 17.4a2.2 2.2 0 0 1-2.2 2H11.5a2.2 2.2 0 0 1-2.2-2z" fill="url(#bagG)" stroke="#8A3E12" stroke-width="1.7" stroke-linejoin="round"/>
-          <path d="M11.4 8.4V6.6a4.6 4.6 0 0 1 9.2 0v1.8" fill="none" stroke="#8A3E12" stroke-width="1.9" stroke-linecap="round"/>
-          <path d="M9.4 10.2h13.2l-.6 6.2H10z" fill="url(#bagH)"/>
-        </svg>
-          <span>المتجر</span>
-        </button>
+
 
       <div class="t">مدفعية</div>
 
@@ -595,6 +596,16 @@ input.name-input:focus{border-color:#2E8BE6}
           <svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5l11 7-11 7z" fill="#2B1A12"/></svg>
           العب مع البوت
         </button>
+        <div class="row2">
+          <button class="door half shopdoor" id="war-shop2">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M7.6 8.4h16.8l-1.7 17.4a2.2 2.2 0 0 1-2.2 2H11.5a2.2 2.2 0 0 1-2.2-2z" fill="#F5B301" stroke="#8A3E12" stroke-width="2"/><path d="M11.4 8.4V6.6a4.6 4.6 0 0 1 9.2 0v1.8" fill="none" stroke="#8A3E12" stroke-width="2.2" stroke-linecap="round"/></svg>
+            المتجر
+          </button>
+          <button class="door half misdoor" id="war-missions-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v15l-8-3-8 3V5a1 1 0 0 1 1-1z" fill="#3E8E5A" stroke="#1E5C36" stroke-width="1.8"/><path d="M8.5 9h7M8.5 12.6h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            المهام
+          </button>
+        </div>
         <button class="door online" id="war-online2">
           <svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.5a5 5 0 0 1 6 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="20" r="1.6" fill="#fff"/></svg>
           العب مع صاحبك
@@ -634,6 +645,11 @@ input.name-input:focus{border-color:#2E8BE6}
       <div id="war-shop-list"></div>
     </div></div>
 
+    <div class="warpanel" id="war-missions"><div class="inner">
+      <h3>المهام</h3>
+      <div id="war-mis-list"></div>
+      <button class="close" id="war-mis-close">رجوع</button>
+    </div></div>
     <div id="war-banner"></div>
     <div id="war-move">
       <button class="mv" id="war-left">◀</button>
