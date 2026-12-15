@@ -1857,14 +1857,16 @@
       const m = String(location.search || '').match(/[?&]room=(\d{6})/);
       if (!m) return false;
       const code = m[1];
-      const panel = document.getElementById('war-online');
-      if (panel) panel.classList.add('on');
       const inp = document.getElementById('war-code-in');
       if (inp) inp.value = code;
       const line = document.getElementById('war-room-line');
       if (line) line.textContent = 'بندخل الغرفة ' + code + '...';
+      const panel = document.getElementById('war-online');
+      if (panel) panel.classList.remove('on');
       netOpen(code, 'guest');
       S.turn = 'b';
+      S.banner = 'بندخل الغرفة ' + code + '...'; S.bannerT = 4;
+      hud();
       return true;
     } catch (e) { return false; }
   }
@@ -1891,10 +1893,11 @@
       const inp = document.getElementById('war-code-in');
       if (inp) inp.value = code;
       const panel = document.getElementById('war-online');
-      if (panel) panel.classList.add('on');
+      if (panel) panel.classList.remove('on');
       netOpen(code, 'guest');
       S.turn = 'b';
       hidePick(); showMatchForLink();
+      S.banner = 'بندخل الغرفة ' + code + '...'; S.bannerT = 4; hud();
       return true;
     } catch (e) { return false; }
   };
